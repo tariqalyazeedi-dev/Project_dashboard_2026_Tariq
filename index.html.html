@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atyab CAPEX Projects: Master Dashboard</title>
+
+  <!-- Fonts: Playfair Display for Executive Numerals & Inter for Clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            atyab: {
+              crimson: '#8B1E1E',
+              crimsonDark: '#6D1515',
+              crimsonLight: '#A82A2A',
+              gold: '#B8860B',
+              goldLight: '#D4A52A',
+              goldPale: '#F7EED6',
+              cream: '#FAF6F0',
+              parchment: '#FBF6EC',
+              surface: '#FFFFFF',
+              ink: '#2A1E1E',
+              muted: '#7A6C66',
+              border: '#E8DFD3'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js + DataLabels Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #2A1E1E;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-num {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    /* Compact slim filter controls */
+    .filter-control {
+      height: 30px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    /* Custom refined scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EAE0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9B9A6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8B1E1E;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalFadeIn 0.16s ease-out forwards;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-anim {
+      animation: spinSlow 0.9s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-atyab-gold/20 selection:text-atyab-crimson">
+
+  <!-- ==================== 1. COMPACT CRIMSON HEADER ==================== -->
+  <header class="bg-gradient-to-r from-[#8B1E1E] via-[#7C1919] to-[#6D1515] text-white shadow-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+        <!-- Left: White Rounded Logo Badge + Brand Title -->
+        <div class="flex items-center gap-3">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-white shadow-sm flex flex-col items-center justify-center leading-none px-1 border border-white/80">
+            <span class="text-[#8B1E1E] font-bold text-[13px] tracking-tight" style="font-family: 'Inter', sans-serif;" dir="rtl">أطياب</span>
+            <span class="text-[#8B1E1E] font-extrabold text-[11px] tracking-tight mt-0.5">Atyab</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">Atyab</h1>
+              <span class="hidden sm:inline-block text-[10px] font-medium uppercase tracking-[0.16em] text-amber-200/80">
+                Master Dashboard
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80 truncate mt-0.5">
+              CAPEX PROJECTS &middot; MASTER DASHBOARD &middot; PREPARED BY TARIQ AL YAZEEDI, PMO
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Sync Pill + Upload CSV + Summary Pills + Timestamp -->
+        <div class="flex flex-col lg:items-end gap-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Live Sync Pill Button -->
+            <button
+              id="syncBtn"
+              type="button"
+              title="Click to fetch live data from the Google Sheet"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-white transition-colors cursor-pointer"
+            >
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+              <span id="syncLabel">CONNECTING...</span>
+            </button>
+
+            <!-- Secondary Upload CSV Button -->
+            <label
+              for="csvUploadInput"
+              title="Manually upload an exported Sheet1 CSV file"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/20 hover:bg-black/35 border border-white/20 text-[10px] sm:text-[11px] font-semibold tracking-wide text-amber-100 hover:text-white transition-colors cursor-pointer"
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Upload CSV</span>
+              <input id="csvUploadInput" type="file" accept=".csv,text/csv" class="hidden" />
+            </label>
+
+            <!-- Total Projects Translucent Pill -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-medium text-white/90 tabular-nums">
+              <span>Total Projects</span>
+              <strong id="headerTotalProjects" class="text-amber-300 font-bold">0</strong>
+            </div>
+
+            <!-- Budget Translucent Pill -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-medium text-white/90 tabular-nums">
+              <span>Budget</span>
+              <strong id="headerTotalBudget" class="text-amber-300 font-bold">OMR 0</strong>
+            </div>
+          </div>
+
+          <!-- Timestamp -->
+          <div id="lastRefreshedText" class="text-[10px] text-white/65 italic tabular-nums">
+            Last refreshed: —
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. NARROW SINGLE-ROW WHITE FILTER BAR ==================== -->
+  <section class="bg-white border-b border-atyab-border shadow-[0_1px_2px_rgba(42,30,30,0.04)] sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2">
+      <div class="flex flex-wrap xl:flex-nowrap items-end gap-2">
+
+        <!-- Division -->
+        <div class="min-w-[110px] flex-1">
+          <label for="filterDivision" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Division</label>
+          <select id="filterDivision" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All Divisions</option>
+          </select>
+        </div>
+
+        <!-- Year -->
+        <div class="min-w-[92px] w-[100px]">
+          <label for="filterYear" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Year</label>
+          <select id="filterYear" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All Years</option>
+            <option value="2020-2025">2020-2025</option>
+            <option value="2026">2026</option>
+          </select>
+        </div>
+
+        <!-- Status -->
+        <div class="min-w-[100px] w-[112px]">
+          <label for="filterStatus" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Status</label>
+          <select id="filterStatus" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All Statuses</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Not Started">Not Started</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <!-- Final Status -->
+        <div class="min-w-[90px] w-[105px]">
+          <label for="filterFinalStatus" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Final Status</label>
+          <select id="filterFinalStatus" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All</option>
+          </select>
+        </div>
+
+        <!-- Asset Class -->
+        <div class="min-w-[108px] flex-1">
+          <label for="filterAssetClass" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Asset Class</label>
+          <select id="filterAssetClass" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All Asset Classes</option>
+          </select>
+        </div>
+
+        <!-- Owner -->
+        <div class="min-w-[95px] flex-1">
+          <label for="filterOwner" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Owner</label>
+          <select id="filterOwner" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All Owners</option>
+          </select>
+        </div>
+
+        <!-- Leader -->
+        <div class="min-w-[95px] flex-1">
+          <label for="filterLeader" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Leader</label>
+          <select id="filterLeader" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
+            <option value="ALL">All Leaders</option>
+          </select>
+        </div>
+
+        <!-- Min / Max OMR -->
+        <div class="w-[144px] shrink-0">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Min / Max OMR</label>
+          <div class="flex items-center gap-1">
+            <input id="filterMinBudget" type="number" min="0" placeholder="Min" class="filter-control w-1/2 px-1.5 rounded-md bg-white border border-[#DED4C8] text-atyab-ink tabular-nums placeholder:text-atyab-muted/60 focus:outline-none focus:border-atyab-gold" />
+            <input id="filterMaxBudget" type="number" min="0" placeholder="Max" class="filter-control w-1/2 px-1.5 rounded-md bg-white border border-[#DED4C8] text-atyab-ink tabular-nums placeholder:text-atyab-muted/60 focus:outline-none focus:border-atyab-gold" />
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="min-w-[150px] flex-[1.4]">
+          <label for="filterSearch" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Search</label>
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-atyab-muted absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="filterSearch" type="text" placeholder="Project name, code, remarks..." class="filter-control w-full pl-7 pr-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink placeholder:text-atyab-muted/60 focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40" />
+          </div>
+        </div>
+
+        <!-- Clear All -->
+        <button
+          id="clearAllBtn"
+          type="button"
+          class="filter-control shrink-0 px-2.5 rounded-md border border-[#DED4C8] hover:border-atyab-crimson text-[11px] font-semibold uppercase tracking-wide text-atyab-muted hover:text-atyab-crimson bg-white transition-colors cursor-pointer"
+        >
+          Clear All
+        </button>
+
+        <!-- Showing X of Y Cream Pill -->
+        <div id="showingBadge" class="filter-control shrink-0 inline-flex items-center px-2.5 rounded-md bg-[#F4ECE0] border border-[#E5D8C5] text-[11px] text-atyab-muted tabular-nums whitespace-nowrap">
+          Showing <strong id="showingCount" class="mx-1 text-atyab-crimson font-bold">0</strong> of <strong id="totalCount" class="ml-1 text-atyab-ink font-bold">0</strong>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Inline Toast Notification (replaces alert) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium bg-atyab-ink text-white border-atyab-gold/50"></div>
+
+  <!-- ==================== MAIN DASHBOARD CANVAS ==================== -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+    <!-- ==================== 3. ROW 1 — 5 KPI CARDS ==================== -->
+    <section aria-label="Primary KPIs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      <!-- Card 1: Total Projects -->
+      <div class="bg-white rounded-xl border border-atyab-crimson/70 border-l-4 border-l-[#8B1E1E] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
+        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Total Projects</div>
+        <div id="kpiTotalProjects" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#8B1E1E] leading-tight mt-1">0</div>
+        <div id="kpiTotalProjectsSub" class="text-[11px] text-atyab-muted mt-1">Across all divisions</div>
+      </div>
+
+      <!-- Card 2: In Progress -->
+      <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#1D6396] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
+        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">In Progress</div>
+        <div id="kpiInProgress" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#1D6396] leading-tight mt-1">0</div>
+        <div id="kpiInProgressSub" class="text-[11px] text-atyab-muted mt-1">0% of total</div>
+      </div>
+
+      <!-- Card 3: Completed -->
+      <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#1E7E53] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
+        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Completed</div>
+        <div id="kpiCompleted" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#1E7E53] leading-tight mt-1">0</div>
+        <div id="kpiCompletedSub" class="text-[11px] text-atyab-muted mt-1">0% of total</div>
+      </div>
+
+      <!-- Card 4: On Hold -->
+      <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#B8860B] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
+        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">On Hold</div>
+        <div id="kpiOnHold" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#B8860B] leading-tight mt-1">0</div>
+        <div id="kpiOnHoldSub" class="text-[11px] text-atyab-muted mt-1">0% of total</div>
+      </div>
+
+      <!-- Card 5: Total Budget (OMR) -->
+      <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#B8860B] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)] col-span-2 sm:col-span-1">
+        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Total Budget (OMR)</div>
+        <div id="kpiTotalBudget" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#B8860B] leading-tight mt-1">0</div>
+        <div id="kpiTotalBudgetSub" class="text-[11px] text-atyab-muted mt-1">0% spent (0)</div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MIDDLE FINANCIAL SUMMARY & UTILIZATION BANNER ==================== -->
+    <section aria-label="Financial Summary Banner" class="bg-[#FBF6EC] rounded-xl border border-[#E5D9C5] shadow-[0_2px_6px_rgba(42,30,30,0.04)] overflow-hidden">
+      <!-- Crisp 2px Crimson-to-Gold Top Accent Bar -->
+      <div class="h-[3px] w-full bg-gradient-to-r from-[#8B1E1E] via-[#B8860B] to-[#8B1E1E]"></div>
+
+      <div class="px-5 py-4 space-y-4">
+        <!-- 5 Equal Financial Columns -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Budget</div>
+            <div id="finBudget" class="kpi-num text-xl sm:text-2xl font-bold text-[#B8860B] mt-0.5 tabular-nums">OMR 0</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Actual Spent</div>
+            <div id="finSpent" class="kpi-num text-xl sm:text-2xl font-bold text-[#8B1E1E] mt-0.5 tabular-nums">OMR 0</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Committed</div>
+            <div id="finCommitted" class="kpi-num text-xl sm:text-2xl font-bold text-[#8B1E1E] mt-0.5 tabular-nums">OMR 0</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Expected to Come</div>
+            <div id="finExpected" class="kpi-num text-xl sm:text-2xl font-bold text-[#B8860B] mt-0.5 tabular-nums">OMR 0</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Balance Remaining</div>
+            <div id="finBalance" class="kpi-num text-xl sm:text-2xl font-bold text-[#1E7E53] mt-0.5 tabular-nums">OMR 0</div>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Budget Utilization Bar -->
+        <div class="max-w-[320px] pt-1">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="font-bold uppercase tracking-[0.1em] text-atyab-muted">Budget Utilization</span>
+            <span id="finUtilPct" class="font-bold text-atyab-ink tabular-nums">0.0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#ECE3D3] overflow-hidden border border-[#E0D4BE]">
+            <div id="finUtilBar" class="h-full rounded-full bg-gradient-to-r from-[#8B1E1E] to-[#C8961E] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="text-[10px] text-atyab-muted mt-1">
+            (Spent + Committed + Expected) / Budget (capped at 100%)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 3-COLUMN CHARTS ROW ==================== -->
+    <section aria-label="Portfolio Visuals" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+      <!-- Chart 1: Projects by Division (Horizontal Bar) -->
+      <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
+        <div class="mb-2">
+          <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E] leading-snug">Projects by Division</h2>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-atyab-muted">Filtered Count Per Division</p>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="projectsByDivisionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Status Distribution (Doughnut) -->
+      <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
+        <div class="mb-2">
+          <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E] leading-snug">Status Distribution</h2>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-atyab-muted">Live Breakdown</p>
+        </div>
+        <div class="relative flex-1 min-h-[215px] flex items-center justify-center">
+          <canvas id="statusDonutChart"></canvas>
+        </div>
+        <div id="statusLegend" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pt-2 mt-1 border-t border-atyab-border/60 text-[11px]">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Chart 3: Budget by Division (Vertical Bar + Toggle) -->
+      <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E] leading-snug">Budget by Division</h2>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-atyab-muted">OMR (Filtered)</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-atyab-cream p-0.5 border border-atyab-border text-[10px] font-semibold shrink-0">
+            <button id="modeTotalBudgetBtn" type="button" class="px-2 py-1 rounded-md bg-[#8B1E1E] text-white transition-colors cursor-pointer">
+              Total Budget
+            </button>
+            <button id="modeBudgetSpentBtn" type="button" class="px-2 py-1 rounded-md text-atyab-muted hover:text-atyab-ink transition-colors cursor-pointer">
+              Budget vs Spent
+            </button>
+          </div>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="budgetByDivisionChart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 6A. BUDGET SCALE CARD ==================== -->
+    <section class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E]">Budget Scale</h2>
+          <p class="text-[11px] text-atyab-muted">Project count &amp; OMR allocation by budget band &mdash; click any band row to filter</p>
+        </div>
+        <button id="clearBandBtn" type="button" class="hidden px-2.5 py-1 rounded-md bg-atyab-crimson text-white text-[11px] font-semibold hover:bg-atyab-crimsonDark transition-colors cursor-pointer">
+          Clear Band Filter
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+          <thead>
+            <tr class="border-b border-atyab-border text-[10px] font-bold uppercase tracking-wider text-atyab-muted bg-atyab-cream/60">
+              <th class="py-2 px-3">Budget Band (OMR)</th>
+              <th class="py-2 px-3 text-right">Projects</th>
+              <th class="py-2 px-3 w-44">% Share</th>
+              <th class="py-2 px-3 text-right">Total Budget (OMR)</th>
+              <th class="py-2 px-3 text-right">Actual Spent (OMR)</th>
+            </tr>
+          </thead>
+          <tbody id="budgetScaleBody" class="divide-y divide-atyab-border/60 tabular-nums">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 6B. SORTABLE PROJECT REGISTER ==================== -->
+    <section class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] overflow-hidden">
+      <div class="px-4 py-3 border-b border-atyab-border bg-[#FBF8F3] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-serif text-[17px] font-bold text-[#8B1E1E]">Project Register</h2>
+          <p class="text-[11px] text-atyab-muted">Click any column header to sort &bull; Click any project row for Present Action, Next Action, Remarks &amp; financials &bull; Click any division badge for All Years vs 2020–2025 vs 2026 summary</p>
+        </div>
+        <span id="registerCountPill" class="px-2.5 py-1 rounded-md bg-[#F4ECE0] border border-[#E5D8C5] text-[11px] font-semibold text-atyab-ink tabular-nums">
+          0 projects
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[1040px]">
+          <thead>
+            <tr class="bg-atyab-cream/80 border-b border-atyab-border text-[10px] font-bold uppercase tracking-wider text-atyab-muted select-none">
+              <th data-sort="code" class="sortable-th py-2.5 px-3.5 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Code <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="name" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson">Project Name <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="division" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Division <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="owner" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Owner <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="leader" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Leader <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="status" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Status <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="budget" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Budget (OMR) <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="spent" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Spent (OMR) <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="balance" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Balance (OMR) <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="utilization" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Utilization <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="planFinish" class="sortable-th py-2.5 px-3.5 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Plan Finish <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="projectTableBody" class="divide-y divide-atyab-border/60 text-xs sm:text-[13px]">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-atyab-muted py-3">
+      Atyab CAPEX Projects: Master Dashboard &bull; Prepared by Tariq Al Yazeedi, PMO &bull; All financial amounts in OMR
+    </footer>
+  </main>
+
+  <!-- ==================== PROJECT DETAILS MODAL ==================== -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/55 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="modal-animate bg-atyab-cream w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl border border-atyab-gold/40 flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-[#8B1E1E] to-[#6D1515] text-white px-5 py-4 border-b-2 border-atyab-gold flex items-start justify-between gap-4">
+        <div class="space-y-1.5">
+          <div id="pmBadges" class="flex flex-wrap items-center gap-1.5"></div>
+          <h3 id="pmTitle" class="font-serif text-lg sm:text-xl font-bold leading-snug">Project Name</h3>
+        </div>
+        <button id="closeProjectModalBtn" type="button" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="pmBody" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DIVISION SUMMARY MODAL ==================== -->
+  <div id="divisionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/55 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+    <div class="modal-animate bg-atyab-cream w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border border-atyab-gold/40 flex flex-col overflow-hidden">
+      <div class="bg-gradient-to-r from-[#8B1E1E] to-[#6D1515] text-white px-5 py-4 border-b-2 border-atyab-gold flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-amber-200">Division Summary</span>
+          <h3 id="dmTitle" class="font-serif text-xl font-bold mt-0.5">Division</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="dmSwitcher" class="px-3 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-xs font-medium focus:outline-none cursor-pointer"></select>
+          <button id="dmFilterBtn" type="button" class="px-3 py-1.5 rounded-lg bg-atyab-gold hover:bg-atyab-goldLight text-white text-xs font-semibold transition-colors cursor-pointer">
+            Filter Dashboard
+          </button>
+          <button id="closeDivisionModalBtn" type="button" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="dmBody" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Register Chart.js DataLabels plugin
+    Chart.register(ChartDataLabels);
+
+    // Live Published Google Sheet CSV Endpoints (Sheet1)
+    const GOOGLE_SHEET_CSV_URLS = [
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vTUicF2vr-NL2_k3Yg0LA_t0UmKHXh-TxpHL4bU4HmPpUmuK8m6SX27w2duKbQWzg/pub?output=csv',
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vTUicF2vr-NL2_k3Yg0LA_t0UmKHXh-TxpHL4bU4HmPpUmuK8m6SX27w2duKbQWzg/pub?gid=903825658&single=true&output=csv'
+    ];
+
+    // =========================================================================
+    // 1. EMBEDDED SHEET1 SNAPSHOT (78 PROJECTS)
+    // =========================================================================
+    const SNAPSHOT_CSV_DATA = `Projects Info. ,,,,,,,,,Initiating,,,,,,,,,,,,,Cost controling ,,,,,,,,,,,,,PMO / End user,
+Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project Leader ,Machine delivery,Plan start,Actual Start,Initiating,Planning,Executing,Monit & Cont,Closing ,Status,Present action ,Next action ,Plan Finish,Actual Finish,Final Status,Budget,Actual Spent,Committed ,2025-Expected to come ,2026-Expected to come ,Balance ,,Remarks,,,PHASING( which quarter will be completed),PO#,PR #REF ONLY,,
+,,Flour Division CAPEX 2020-2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0204,Replacement of The Existing A Mill Plan Sifter,2-Apr-24,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,14-Feb-24,7-Oct-25, , , , ,,IP,Commissioning (19th to 23rd Oct)completed and monitoring ,Completion form .,31-Dec-26,23-Oct-26,Completed," 387,000 ","108,796","374,906",0 ,"18,000 ","-5,906",,"PR raised017699 for ""Additional Freight Charges"" .",,,Q4-2026,7026; 7020; 5824/ 8487; 8487,"Machine ordered placed. Civil works PR raised,site visit done.",,
+2,PRJ0268,Chakki atta scale & additive feeders,2-Mar-25,PLANT & MACH,NECESSITY,Naseef ,Pavan,Received,15-Feb-26,15-Jul-26, ,,,,,IP,Completion form sent to finance,-,30-Jun-26,26-Aug-26,Completed," 40,000 ","35,871","39,284",0 ,0 ,716,,commisioning eng only ,,,Q4-2026,6638; 6556; 8464,PR# 016231-re-tendered site visit done ; along with P9/10,CREDIT NOTE -buhler & PO for additional works ,hardware -dispatached
+3,PRJ0271,Purifier A MILL P1-136/150 & P2-137/151,2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-Dec-25,26-Dec-25, ,,,,,CO,completed,-,31-Mar-26,8-Jan-26,Completed," 26,950 ","20,507","20,507",0 ,0 ,"6,443",,"Extra shipment cost(4 projects) ,if any , can taken from this projects",,,Q4-2026,6636; 6544,,,
+4,PRJ0265,Separator for intake,2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-Feb-26,15-Jan-26, ,,,,,IP,completed ,-,31-Mar-26,1-Feb-26,Completed," 36,931 ","27,336","27,336",0 ,0 ,"9,595",,,,,Q4-2026,6639; 6543,,,
+5,PRJ0269,A MILL Matador for F1 line (For Mill A),2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-May-26,, ,,,,,IP,"Machine received@Yard , steel fabrication started.",Installation & Commissioning - Q4-/Dec( mid- Dec) ;aligned with enduser/maintenance team.,30-Dec-26,,Ongoing," 71,500 ","73,293","73,293",0 ,0 ,"-1,793",,"PR raised017697 for ""Additional Freight Charges"" .",,,Q4-2026,6558;8488;8452,,,
+6,PRJ0264,Matador for bin 9 and 12 towards 10kg and valve packing line,2-Feb-25,PLANT & MACH,NECESSITY,Naseef ,Pavan,3rd Dec,15-May-26,, ,,,,,IP,"Machine ETA - 3rd Dec (followup with supplier) , steel fabrication started.",Installation & Commissioning - Q4-/Dec( mid- Dec) ;aligned with enduser/maintenance team.,30-Dec-26,,Ongoing," 64,785 ","58,381","58,381",0 ,"6,404 ",0,,"PR raised017711 for ""Additional Freight Charges"" .",,,Q4-2026,6555; 8492,,,
+7,PRJ0270,A MILL SCALES :1st Cleaning - B1 - Flour1 - Bran,2-Mar-25,PLANT & MACH,NECESSITY,Naseef ,Pavan,Received(Verify faiz),15-May-26,1-Apr-26,,,,,,IP,completed ,New duct/spount -sept - 1 day old pipe replacement. (maintenance),31-Mar-26,5-Apr-26,Completed," 60,280 ","9,523","49,977",0 ,0 ,"10,303",,,,,Q4-2026,6637; 6557,,,
+8,PRJ0277,Air Compressor -For sortex,2-Mar-25,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,Received,15-Dec-25,,,,,,,IP,Completed,-,31-Mar-26,7-Jun-26,Completed," 30,000 ","14,410","14,410",0 ,0 ,"15,590",,,,,Q2-2026,6419;7736 ; 7809;8047,PR raised-16715 (mithun/faiz-maintenance),,
+9,PRJ0266,Bran bagging carousel replacement,2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-May-26,,,, ,,,IP,"Machine inspection done. ,civ works -on schedule ", Installation & Commissioning - 29th Nov to till 13th Dec); aligned with enduser/maintenance team,31-Dec-26,,Ongoing," 106,700 ","29,166","92,199",0 ,"14,501 ",0,,"PR raised017698 for ""Additional Freight Charges"" .",,,Q4-2026,6545; 8491,,,
+12,PRJ0275,Bag Counter for all packing lines,2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-Dec-25,,,,,,,IP,Installation -Q4 Nov (Planned after completion of( Bran/haree fix in Q4), Installation & Commissioning - 29th Nov to till 13th Dec); To be discuss with enduser/maintenance team,31-Dec-26,,Ongoing," 38,500 ",0,"11,401",0 ,"27,099 ",0,,Bran/cereal project delayed & to be aligned with other scheduled projects,,,Q4-2026,6540,,,
+10,PRJ0267,Harees/cereal bagging carousel replacement,2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-May-26,,,, ,,,IP,"Machine inspection done. ,civ works -on schedule ", Installation & Commissioning - 29th Nov to till 13th Dec); aligned with enduser/maintenance team,31-Dec-26,,Ongoing," 121,000 ","26,736","117,087",0 ,"3,913 ",0,,Followup with procuremnmet PO-civil works,,,Q4-2026,6542; 8519,,,
+11,PRJ0272,Wincos to mercury automation software upgrade,2-Mar-25,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-Feb-26,,, , , , ,IP,Installation & commissioning /training -completed ,Completion form sent to finance,30-Jun-26,29-Aug-26,Completed," 129,650 ","74,320","115,678",0 ,"13,972 ",0,,Sortex project delayed & to be aligned with other scheduled projects,,,Q2-2026,6617; ,,,
+13,PRJ0207,Optical Sorting Machine (Sortex),2-Apr-24,PLANT & MACH,REPLACEMENT,Naseef ,Pavan,Received,15-Dec-25,25-Mar-26,,,,,,IP,Site inspection & Snaglist ,completion report . (Training for OFM rest of employee - date to be confirmed by buhler) /(technical issues : some spare parts to be verify / 1 sortex manual mode.),31-Mar-26,7-Jun-26,Completed," 147,400 ","142,164","142,164",0 ,0 ,"5,236",,6th june- machine parts not availble,,,Q2-2026,5487; 5498; 5497; 7755;7786;8010; 8075;8188,,,
+14,PRJ0229,Silos Cleaning and Annual Maintenance,4-Jan-24,BUILDING,QUALITY,Naseef ,Pavan,-,15-Jan-25,,,,,,,IP,Opex2025-done; ,Request sent for Budget reloaction P15,31-Dec-25,15-Dec-25,Completed," 66,550 ","37,541","37,541",0 ,0 ,"29,009",,Reloacted OMR to P15,,,Q4-2026,5416;6115;6401;6735; 6977,,,
+15,PRJ0151,Full automated 10 kg packing (Robot),23-Aug-22,EQUIPMENT,INNOVATION,Mohammed,Mohamed,Received,23-Aug-23,15-Jan-25,,,,,,IP,completed ,Check with finance & update cost control ,26-Apr-26,30-Apr-26,Completed," 465,450 ","324,032","324,032",0 ,0 ,4,,,,,Q1-2026,3216;3514;4900;7802;7852,,,
+16,PRJ0068,B Mill plant sifters- Flour Mill,23-Feb-20,PLANT & MACH,REPLACEMENT,Salim,Pavan,Received,-,1-Oct-26,,,,,,CO,completed,Follow-up with buhler to get us few missing parts(barrowed from SFM to be returned),30-Oct-25,30-Oct-25,Completed," 448,414 ","320,798","325,942",0 ,0 ,"122,472",,,,,,"7626,7639;7300; 7279;7042; 6809; 5447; 5446; 5425; 5408; 4565;3982",AMC- supports for civ & mech inst- Memo submitted/,,
+,,Flour Division CAPEX 2026,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0306,"A & B station Carrousel Replacement /Automatic ",15-Jan-26,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,ETA,15-Jan-26,15-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier & Consultant completed,Commercial Evaluation for machinery supplier & Consultant -in progress. ( 30th Oct-revised 30th Nov) ,15-Dec-26,,Ongoing," 745,000 ",,,,,"745,000",,,,,,,PR#017104(R1)dated 12.4.26 for M/C supplier ,,
+2,PRJ0308,Flour Bulk loading station with shed,15-Jan-26,BUILDING,NECESSITY,Naseef ,Pavan,ETA,15-Jan-26,15-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier & Consultant completed,Commercial Evaluation for machinery supplier & Consultant -in progress. ( 30th Oct-revised 30th Nov) ,15-Dec-26,,Ongoing," 375,000 ",,,,,"375,000",,,,,,,PR#016645 dated 15.2.26 for M/C supplier & Consultant,,
+3,PRJ0309,Control sifter in packing line 50kg,15-Jan-26,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,ETA,22-Jan-26,22-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier & Consultant completed,Commercial Evaluation for machinery supplier & Consultant -in progress. ( 30th Oct-revised 30th Nov) ,30-Sep-26,,Ongoing," 301,000 ",,,,,"301,000",,,,,,,PR#016479 dated 29.1.26 for M/C supplier & Consultant,,
+4,PRJ0310,Flour Reprocess Line with scale,15-Jan-26,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,ETA,22-Jan-26,22-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier & Consultant completed,Commercial Evaluation for machinery supplier & Consultant -in progress. ( 30th Oct-revised 30th Nov) ,15-Dec-26,,Ongoing," 80,000 ",,,,,"80,000",,,,,,,PR#016522 dated 29.1.26 for M/C supplier & Consultant,,
+6,PRJ0312,Bin Repair & Coating,15-Jan-26,PLANT & MACH,NECESSITY,Naseef ,Pavan,-,1-Mar-26,22-Jan-26,,,,,,IP,Consultant (consolidated scope) -(10 th Oct -Proposal receive & TE completed),Consultant Finalization -Finalize PO( Max.30th Oct/- revised 30th Nov ),30-Sep-26,,Ongoing," 75,000 ",,,,,"75,000",,,,,,,PR#016560 dated 4.2.26 for Spl supplier & Consultant,,
+7,PRJ0313,"Bran production line upgrade to 8 t/hr capacity + Bran bin 36,37&38 motor upgrade ",15-Jan-26,EQUIPMENT,NECESSITY,Naseef ,Pavan,ETA,22-Jan-26,22-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier completed,Commercial Evaluation for machinery supplier in progress.( 30th Oct- revised 30th Nov),30-Sep-26,,Ongoing," 62,000 ",,,,,"62,000",,,,,,,PR#016521 dated 29.1.26 for M/C supplier ,,
+8,PRJ0314,4 New screw conveyors (Door Types) + Connection to B station ,15-Jan-26,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,ETA,22-Jan-26,22-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier completed,Commercial Evaluation for machinery supplier in progress.( 30th Oct- revised 30th Nov),15-Dec-26,,Ongoing," 53,000 ",,,,,"53,000",,,,,,,PR#016480 dated 29.1.26 for M/C supplier ,,
+9,PRJ0315,A & B mill purifiers to change,15-Jan-26,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,ETA,22-Jan-26,22-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier completed,Commercial Evaluation for machinery supplier in progress.( 30th Oct- revised 30th Nov),30-Sep-26,,Ongoing," 53,000 ",,,,,"53,000",,,,,,,PR#016477 dated 29.1.26 for M/C supplier ,,
+10,PRJ0316,Chakki atta mill overhaul equipment upgrade ,15-Jan-26,EQUIPMENT,REPLACEMENT,Naseef ,Pavan,ETA,22-Jan-26,22-Jan-26,,,,,,IP,Technical Evaluation for machinery supplier completed,Commercial Evaluation for machinery supplier in progress.( 30th Oct- revised 30th Nov),30-Sep-26,,Ongoing," 37,000 ",,,,,"37,000",,,,,,,PR#016478 dated 29.1.26 for M/C supplier ,,
+,,Feed Division CAPEX 2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0294,Micro Dosing System with new Bins for A- Mills ,20-Mar-25,PLANT & MACH,REPLACEMENT,Ahmed,Mohammed,Sept-23( Revised) ,15-May-26,22-Oct-2026,,,,,,IP,Plan to Installtion on 22-Nov (Sujected to shutdown approval from end user),Installation & commissioning ( Q4- Nov/dec),7-Nov-26,,Ongoing," 110,000 ",96452,"109,398 ",0,"3,000","-2,398",,Additional Freight Charges PR017713,,machine delayed,Q2-2026,6716; ,"PO-00008300, PO-00006716 ",,
+2,PRJ0292,PreMix unit enhancement (RM bins and FG cold store),20-Mar-25,PLANT & MACH,MAINTAIN CAPACITY,Ahmed,Mohammed,Received,15-Feb-26,31-Aug-26,,,,,,IP,Civil works commenced on 1 Spe & planned to complete 30th Nov,Installation & commissioning ( Q4-Dec-26) & AC works-raise PR. Planned insta-Nov.,31-Mar-26,,Ongoing," 192,500 ",,"135,058",0,"47,945","9,497",,1) (Revised Q1-Jan with max. completion Q1-March)- 5.1.2026 ; revised PO issue date - 20.2.26!,,,Q1-2026,6794; 6763; 6604,,,
+,,Feed Division CAPEX 2026,,,,,,,,,,,,,,,, ,,,,,,,,,,,,,,,,,,
+1,PRJ0331,"Construction of Raw Material & Bag Storage Shed , 300 Sqm",15-Jan-26,BUILDING,QUALITY,Ahmed,Mohammed,-,,,,,,,,,Consultant (consolidated scope) -(10 th Oct -Proposal receive & TE completed),Consultant Finalization -Finalize PO( Max.30th Oct/- revised to 30th Nov),30-Jun-26,,Ongoing," 87,500 ",,,,,"87,500",,,,,Q4 - 2026,,,,
+2,PRJ0323,Installation of New Sifter System,15-Jan-26,PLANT & MACH,MAINTAIN CAPACITY,Ahmed,Mohammed,ETA,,,,,,,,,M/C supplier Finalization - TE completed,M/C supplier Finalization - commerical evaluation process( 30th Oct- revised to 30th Nov ),30-Jun-26,,Ongoing," 43,700 ",,,,,"43,700",,,,,Q3-2026,PR-016905,,,
+3,PRJ0333,Ventilation System,15-Jan-26,PLANT & MACH,NECESSITY,Ahmed,Mohammed,ETA,,,,,,,,,M/C supplier Finalization - TE completed,M/C supplier Finalization - commerical evaluation process( 30th Oct- revised to 30th Nov ),30-Sep-26,,Ongoing," 20,699 ",,,,,"20,699",,,,,Q4-2026,PR-017053,,,
+4,PRJ0332,Installation of Safety Handrails at Feed Mill Roof,15-Jan-26,BUILDING,SAFETY,Ahmed,Mohammed,-,,1-Sep-26,,,,,,,"The safety handrails work has been completed. Only the remaining painting work is pending. ",done,30-Sep-26,,Completed," 15,600 ","5,250 ",,,,"10,350",,,,,Q3-2026,PR-017030,PO-000008450,,
+5,PRJ0322,Replacement of Metal Chute with Roller Conveyors,15-Jan-26,PLANT & MACH,REPLACEMENT,Ahmed,Mohammed,ETA,,,,,,,,,M/C supplier Finalization - TE completed,M/C supplier Finalization - commerical evaluation process( 30th Oct- revised to 30th Nov ),30-Jun-26,,Ongoing," 14,400 ",, ,,,"14,400",,,,,Q4-2026,PR-016813,,,
+6,PRJ0330,Installation of Magnetic Humps at Packing Lines,15-Jan-26,PLANT & MACH,REPLACEMENT,Ahmed,Mohammed,ETA,,,,,,,,,M/C supplier Finalization - TE completed,M/C supplier Finalization - commerical evaluation process( 30th Oct- revised to 30th Nov ),31-Dec-26,,Ongoing," 10,000 ",,,,,"10,000",,,,,Q4-2026,PR-017028,,,
+,,Logistics Division CAPEX 2020-2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0110,Sun Shed for Bran warehouse and loading area,1-Jan-21,BUILDING,SAFETY,Mazin,Tariq,-,3-Jun-21,,,,,,,IP,Prelimanry drawings approved( clear ht 6.8 m),"Detailed drawing under approval,MOH/civil defence approval . Tender document to be shared end of Nov",28-Feb-27,,Ongoing," 236,500 ",0,"21,000 ",0 ,"215,500 ",0,,,,,Q1-2026,-,,,
+3,PRJ0243,Warehouse Transformation Project (Egolesi),3-Jun-24,TOOLS & SPARES,INNOVATION,Mazin,Tariq,yes,13-May-24,25-Aug-24,, ,,,,IP,Completed,To close and capitalize,30-Mar-26,,Completed," 117,237 ","59,946","6,000 ",0 ,"51,291 ","59,946",,,,,Q1-2026,"PO-000005527 PO-000005545 PO-000005546 PO-000005597 PO-000005763 PO-000005784 PO-000005895 PO-000005955 PO-000006045 PO-000006361 PO-000006461",,,
+4,PRJ0183,Port rented shed warehouses - Repair & modification works,29-Mar-23,BUILDING,NECESSITY,Mazin,Pavan,-,19-Jan-23,31-Jul-23,, ,,,,IP,Completed,To close and capitalize,30-Jun-26,,Completed," 47,600 ","33,130","5,000 ",0 ,"9,470 ","33,130",,,,,Q2-2026,"PO-000004126 PO-000004378 PO-000004992 PO-000006404 PO-000007008",,,
+3,PRJ0305,Port Silos RCC structure building integrity study,18-Sep-25,BUILDING,NECESSITY,Mazin,Tariq,-,18-Sep-25,1-Nov-25,, , , ,,IP,As per CEO instruction -silos#3 hopper request sent(PR raised),BOQ to be shared by consultant and award contractor; ,15-Jun-26,,Completed," 42,500 ",0,"42,500 ",,,0,,,,,Q1-2026,"PO-000007221 Cowi PO not done yet",,,
+4,PRJ0291,Hay Al Myna New warehouse- Only design,16-Mar-25,BUILDING,NECESSITY,Mazin,Tariq,-,11-Mar-25,,, , , ,,IP,Final detailed design review & under approval ,Tedner documents - received. Parallely get approval koorki MOH,30-Mar-26,,Completed," 100,000 ",,,"50,000 ","50,000 ",0,,,,,Q1-2026,-,,,
+2,PRJ0288,New Ship Unloader ,11-Mar-25,EQUIPMENT,REPLACEMENT,Mazin,Tariq,ETA Sept 2027,10-Mar-25,,, ,,,,IP,LOI issued /Contract under preperation by legal department( still under review),Supplier awarded advnace payment done ; Machine logistics delevery back up plan -under review ,30-Jun-27,,Ongoing," 1,431,100 ",,,"1,431,100 ",,0,,,,,Q2-2027,-,,,
+11,PRJ0239,Tarpaulins & consumables,27-May-24,TOOLS & SPARES,QUALITY,Mazin,Mazin,Yes.,13-May-24,,,,,,,CO,Completed,To close and capitalize,,,Completed," 5,323 ","55,300",,,,"5,323",,,,,,PO-000005561,,,
+12,PRJ0200,Repairs of existing offices - warehouses,19-Oct-23,BUILDING,RENOVATION,Mazin,Pavan,-,4-Oct-23,,,,,,,CO,Completed,To close and capitalize,,,Completed," 9,200 ",,,,,"9,200",,,,,,PO-000006093,,,
+13,PRJ0111,Pallets washing machine,1-Jan-21,EQUIPMENT,COST SAVING,Mazin,Tariq,Yes.,28-Feb-22,,,,,,,CO,Completed,To close and capitalize,,,Completed," 11,000 ","8,368",,,,"11,000",,,,,,"PO-000002223 PO-000002483",,,
+14,PRJ0249,Port Silo topographic Mountain Survey,5-Sep-24,BUILDING,NECESSITY,Mazin,Pavan,-,1-Sep-24,1-Oct-24,,,,,,CO,Completed,To close and capitalize,,,Completed," 1,200 ","1,160",,,,"1,200",,,,,,PO-000005781,,,
+15,PRJ0195,Tarpaulins & consumables - warehouse,30-May-23,TOOLS & SPARES,QUALITY,Mazin,Mazin,Yes.,30-May-23,,,,,,,CO,Completed,To close and capitalize,,,Completed," 2,200 ",,,,,"2,200",,,,,,-,,,
+16,PRJ0241,Long fence Banners 725 sqm,27-May-24,BUILDING,QUALITY,Mazin,Tariq,Yes.,13-May-24,13-Dec-24,,,,,,CO,Completed,To close and capitalize,,,Completed," 17,590 ","11,282",,,,"17,590",,,,,,PO-000005703,,,
+17,PRJ0282,New Generator for Neuero Ship Unloader,2-Mar-25,EQUIPMENT,REPLACEMENT,Mazin,Mazin,Yes.,3-Feb-25,24-Mar-25,,,,,,CO,Completed,To close and capitalize,,24th Mar 2025,Completed," 8,000 ","7,455",0 ,0 ,0 ,"8,000",,,,,,PO-000006434,,,
+18,PRJ0299,Renovation of Ingredient store,7-May-25,BUILDING,RENOVATION,Mazin,Pavan,-,4-May-25,18-Sep-25,,,,,,CO,Completed,To close and capitalize,,,Completed," 21,780 ","11,282",,,,"21,780",,,,,,PO-000007081,,,
+19,PRJ0193,Pickup truck - Warehouse,30-May-23,VEHICLE,NECESSITY,Mazin,Mazin,Yes.,30-May-23,,,,,,,CO,Completed,To close and capitalize,,,Completed," 14,300 ",,,,,"14,300",,,,,,-,,,
+20,PRJ0173, silos horizontal cracks - 3 no's,7-Feb-23,BUILDING,NECESSITY,Mazin,Pavan,-,19-Jan-23,31-May-23,,,,,,CO,Completed,To close and capitalize,,,Completed," 15,000 ","5,775",,,,"15,000",,,,,,PO-000003984,,,
+21,PRJ0237,Installing A/C Units for Spare Parts Store,27-May-24,EQUIPMENT,QUALITY,Mazin,Tariq,Yes.,13-May-24,18-Aug-24,,,,,,CO,Completed,To close and capitalize,,,Completed," 31,550 ","21,473",0 ,0 ,0 ,"31,550",,,,,,"PO-000005633 PO-000005946",,,
+22,PRJ0043,"Scales, Filter F1 and magnetic separator-Silo Dept.",21-Feb-20,EQUIPMENT,REPLACEMENT,Mazin,Tariq,Yes.,21-Feb-20,30-Mar-25,,,,,,CO,Completed,To close and capitalize,,,Completed," 295,860 ","63,289",,,,"295,860",,,,,,"PO-000005765 PO-000006881 PO-000006882 PO-000007015 PO-000007170 PO-000007302",,,
+,,Logistics Division CAPEX 2026,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,,Construction Hay Al Myna New warehouses,15-Jan-26,BUILDING,NECESSITY,Mazin,Tariq,-,15-Apr-26,,,,,,,,"Start tender process , close date(30th Nov)",Contractors Technical Evaluation / Tender Comitee Approval and appoint civil contractor (Dec),15-Dec-26,,Ongoing," 6,214,000 ",,,,,"6,214,000",,,,,Krooki change from Turism to Industrial pending. will affect the Ministry Manucipality approval to start construction,,,,
+2,PRJ0336,"Flour Finished Goods warehouses 4,000 SQM",15-Jan-26,BUILDING,NECESSITY,Mazin,Tariq,-,30-Apr-26,,,,,,,,Consultant (consolidated scope) -tender process initiated,Consultant Finalization -Finalize PO by October 30th( revised to 30th Nov) ,30-Mar-27,,Ongoing," 1,100,000 ",,,,,"1,100,000",,,,,,,,,
+4,PRJ0347,Major Structure Rectification of Silos and Tunnel,15-Jan-26,BUILDING,NECESSITY,Mazin,Tariq,-,15-Jun-26,,,,,,,,Site visit done for Critical work in Silo #3,Proposals submission 2nd Nov. Technical and commercial evaluation completion expected 5th Nov.(revised to 19th Nov),30-Dec-26,,Ongoing," 175,000 ",0,0 ,,"20,000 ","155,000",,,,,,,PR-018506,,
+5,PRJ0337,Non confirming products store (500 sqm),15-Jan-26,BUILDING,NECESSITY,Mazin,Tariq,-,1-May-26,,,,,,,,Consultant (consolidated scope) -tender process initiated,Consultant Finalization -Finalize PO by October 30th( revised to 30th Nov) ,30-Mar-27,,Ongoing," 95,000 ",,,,,"95,000",,,,,,,,,
+6,PRJ0338,Construct chemical storage area - IPM ,15-Jan-26,BUILDING,NECESSITY,Mazin,Tariq,-,1-May-26,,,,,,,,Inculded with Hay Al Mina warehouse facility,Inculded with Hay Al Mina warehouse facility-Construction Tender Process,30-Mar-27,,Ongoing," 72,800 ",,,,,"72,800",,,,,,,,,
+7,PRJ0341,Bird net for warehouses ,15-Jan-26,BUILDING,NECESSITY,Mazin,Tariq,No,1-Mar-26,,,,,,,, Propsals recived. Technical evalaution and clearfications ongoing,Awarding contractor,5-Jun-26,,Ongoing," 25,000 ",,,,,"25,000",,,,,,,,,
+,,Transportion Division CAPEX 2026,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0334,Washing area for trucks and FL,15-Jan-26,BUILDING,QUALITY,Waleed,Pavan,-,15-Jan-26,22-Apr-26, , ,,,,,Consultant (consolidated scope) -(10 th Oct -Proposal receive & TE completed),Consultant Finalization -Finalize PO( Max.30th Oct/ As per priority list 30th sept)-revsied 30th Nov .,15-Oct-26,,Ongoing," 50,000 ",,,,,"50,000",,,,,,,,,
+2,PRJ0329,Transformer -Supply & Installation ,15-Jan-26,BUILDING,QUALITY,Waleed,Pavan,-,9-Mar-26,29-Mar-26, , ,,,,,Revised Technical evaluation done; Expected PO 23rd oct ,Commerical negotiation & Finalize PO,15-Dec-26,,Ongoing," 100,000 ",,,,,"100,000",,,,,,,,,
+,,Admin.Division CAPEX 2020-2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0302,Scrap Yard Relocation and Land Preparation,7-Sep-25,LAND,INCREASE CAPACITY,obaid,Tariq,No,15-Nov-24,,, ,,,,IP,Capitalization,Documentation and archiving ,30-Aug-26,30-Dec-26,Completed," 55,000 ",,"60,840 ",,,"-5,840",,,,,Q4 2025,PO-000007043,,,
+1,PRJ0246,New cabinet (container),22-Jul-24,BUILDING,RENOVATION,obaid,Mohamed,No,30-Mar-26,,,,,,,IP, Aligned and agreed with end user to merge the project with the new Flour warehouse building,Consultant awarding and Concept layout development,1-Jun-27,,Ongoing," 80,000 ",,,,,"80,000",,,,,Q2 2026,,,,
+2,PRJ0230,Painting OFM building,4-Jul-24,BUILDING,RENOVATION,obaid,Tariq,No,1-Mar-26,,,,,,,IP,LOA issued - contractor Drayas ,Design & exceution,10-Aug-26,,Ongoing," 90,000 ",,,,,"90,000",,,,,Q3 2026,,,,
+3,PRJ0280,Operation offices enhancement,13-Feb-25,BUILDING,RENOVATION,obaid,Pavan,No,1-Mar-26,,,,,,,IP,Tender strategy approval process,Award contractor by end of Nov,15-Dec-26,,Ongoing," 145,000 ",,,,,"145,000",,,,,Q3 2026,,,,
+5,PRJ0303,Construction of 56 shaded Parking spaces,9-Jul-25,BUILDING,RENOVATION,obaid,Tariq,Yes,6-Sep-25,6-Sep-25,,,,,,IP,Capitalization,Documentation and archiving ,21-Oct-25,20-Nov-25,Completed," 19,000 ",,"19,950 ",,,-950,,,,,Q4 2025,PO-000007168,,,
+6,PRJ0199,New Parking shade,24-Jul-23,BUILDING,INCREASE CAPACITY,obaid,Tariq,No,,,Check-PRJ0303,,,,,IP,-,-,,,Completed," 3,424 ",,,,,"3,424",,,,,,,,,
+7,PRJ0131,OFM main road & plants lighting,20-Feb-22,BUILDING,RENOVATION,obaid,Tariq,No,,,To be checked,,,,,HOL,-,-,,,Completed, 663 ,,,,,663,,,,,,,,,
+,,Admin.Division CAPEX 2026,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0339,Atyab LAB renovation ,15-Jan-26,BUILDING,RENOVATION,obaid,Pavan,,,,,,,,,,Tender process- Strategy approval-Q3 Oct /tender site visit ,technical and commerical evaluation,,,Ongoing," 23,000 ",,,,,"23,000",,,,,,,,,
+,,Maintenance Division CAPEX 2020 - 2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0260,"ProplanT Mobile for Flour Mills A& B feed Mills A&B , Feed Mill ,Silo Complex",27-Jan-25,P&M,Necessity,Reymund,Tariq,,,,, , , , ,IP,completed ,-,,,Completed," 25,000 ","21,913","21,913 ",0 ,0 ,"3,087",,,,,Q4 2025,PO-000006530,,,
+1,PRJ0257,Replacing Main distribution for TR #1 B Mill AFM(B mill),27-Jan-25,Equipment,Replacement,Reymund,Mohammed ,,28-Oct-26,,, ,,,,IP,Tech evaluation done,"Commerical. ,PO issue & Plan for shutdown(2 days) with the end user.",15-Dec-26,,Ongoing," 8,000 ",,,,,"8,000",,PR raised#017681 dated 21.6.26 ,,,Q2 2026,,,,
+2,PRJ0261,2 x Air Dryers for the Compressors,27-Jan-25,Equipment,Replacement,Reymund,Mohammed ,yes,28-sept -26,09-sept -26,,,,,,IP,Machine installation -Planned Dec,Commissioning ,15-Mar-26,,Ongoing," 15,000 ",,"18,480",,"1,500 ","-4,980",,PO-000007363 dated 3.12.25,,,Q4 2025,PO-000007363,,,
+3,PRJ0258,LV Panel Transformer #5 & Modular capacitor Flour Mills(A&B),27-Jan-25,Equipment,Replacement,Reymund,Mohammed ,,28-Oct-26,,,,,,,IP,Awaiting for 3rd quote . Tech& clarification /evaluation . ,"Commerical, PO issue & Plan for shutdown(2 days) with the end user.",15-Dec-26,,Ongoing," 20,000 ",,,,,"20,000",,PR raised #017682 dated 21.6.26 ,,,Q2 2026,,,,
+5,PRJ0212,Fluting Machine,7-Feb-24,Equipment,Necessity,Reymund,Mohammed ,Received,28-Jan-26,28-Jan-26,,,,,,IP,Completion report sent ,Closing ,15-Mar-26,,Completed," 117,700 ","2,919",,,,"117,700",,,,,Q1 2026,"PO-000005884, PO-000007230",,,
+,,HSSE Division CAPEX 2022 - 2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,PRJ0236,Integrated evacuation alarm systems( design service-phase1),27-May-24,EQUIPMENT,SAFETY,Abdullah,Pavan,Yes,15-Jun-24,,, ,,,,IP,Consultant (consolidated scope) -(10 th Oct -Proposal receive & TE completed),Consultant Finalization -Finalize PO( Max.30th Oct/ )- revised 30 th Nov ,30-Jun-26,,Ongoing," 45,000 ",,,,,"45,000",,,,,Q2 2026,,,,
+2,PRJ0297,OFM fire protection system (HSE)/MP,27-Mar-25,EQUIPMENT,REGULATORY REQUIREMENT,Abdullah,Pavan,Yes,22-Jan-26,,, ,,,,IP,Consultant (consolidated scope) -(10 th Oct -Proposal receive & TE completed),Consultant Finalization -Finalize PO( Max.30th Oct/ )- revised 30 th Nov ,30-Dec-26,,Ongoing," 409,600 ",,,,,"409,600",,Consulatnt justifictaion for location ,,,Q4 2026,,,,
+,,Innovation Division CAPEX 2026 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2,PRJ0327,Implement Heat Treatment Units,15-Jan-26,,,Naseef,Mohamed ,1-Feb-26,,,,,,,,,Tender floated & proposals received, site visit to KSE-as per cfo advice,,,Ongoing," 95,000 ",,,,,"95,000",,,,,,,,,
+3,PRJ0328,AI-Production Data Analysis Solution (Siemens) ,15-Jan-26,,,Adil ,Mohamed ,24-Mar-26,,,,,,,,,Awaiting proposals from end user (flourmill) ,Technical feasiblity study,,,Ongoing," 80,000 ",,,,,"80,000",,,,,,,,,
+4,PRJ0325,Automated Truck-Bag Loading System ,15-Jan-26,,,Adil ,Mohamed ,1-Feb-26,,,,,,,,,Shippment ETA- End of Dec,Installation & commissioning (Dec),,,Ongoing," 15,000 ",,,,,"15,000",,,,,,,,,
+6,PRJ0326,Implement a Smart Home System,15-Jan-26,,,Adil ,Mohamed ,1-Jan-26,,,,,,,,,Completion report,-,,,Completed," 2,000 ","1,395","1,395 ",0 ,0 ,605,,,,,,PO-8054,,,`;
+
+    // =========================================================================
+    // 2. COLOR PALETTES & METADATA
+    // =========================================================================
+    const DIVISION_COLORS = {
+      'Admin': '#8B1E1E',
+      'Compliance': '#D4A017',
+      'Feed': '#1D6396',
+      'Flour': '#1E7E53',
+      'HSSE': '#6B4C35',
+      'Innovation': '#7A5C2E',
+      'Logistics': '#B8860B',
+      'Maintenance': '#6B1D1D',
+      'Sustainability': '#2A7B7B',
+      'Transportion': '#C98A1C'
+    };
+
+    const KNOWN_DIVISIONS = [
+      'Admin', 'Compliance', 'Feed', 'Flour', 'HSSE',
+      'Innovation', 'Logistics', 'Maintenance', 'Sustainability', 'Transportion'
+    ];
+
+    const STATUS_COLORS = {
+      'In Progress': '#1D6396',
+      'Completed': '#1E7E53',
+      'On Hold': '#B8860B',
+      'Not Started': '#8C8C8C',
+      'Cancelled': '#A63A3A'
+    };
+
+    const BUDGET_BANDS = [
+      { id: 'u10k',     label: 'Under 10K',  min: 0,       max: 9999.999 },
+      { id: '10-50k',   label: '10–50K',     min: 10000,   max: 49999.999 },
+      { id: '50-100k',  label: '50–100K',    min: 50000,   max: 99999.999 },
+      { id: '100-500k', label: '100–500K',   min: 100000,  max: 499999.999 },
+      { id: '500k-1m',  label: '500K–1M',    min: 500000,  max: 999999.999 },
+      { id: 'o1m',      label: 'Over 1M',    min: 1000000, max: Infinity }
+    ];
+
+    // =========================================================================
+    // 3. RFC-4180 CSV PARSER & DATA EXTRACTION
+    // =========================================================================
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function extractDivision(heading) {
+      const lower = heading.toLowerCase();
+      for (const div of KNOWN_DIVISIONS) {
+        if (lower.includes(div.toLowerCase())) return div;
+      }
+      return heading.trim();
+    }
+
+    function extractYearGroup(heading) {
+      const has2026 = heading.includes('2026');
+      const hasEarlier = ['2020', '2022', '2024', '2025'].some(y => heading.includes(y));
+      return (has2026 && !hasEarlier) ? '2026' : '2020-2025';
+    }
+
+    function parseMoney(val) {
+      if (val === undefined || val === null) return 0;
+      const cleaned = String(val).trim().replace(/,/g, '').replace(/\s+/g, '');
+      if (!cleaned) return 0;
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return 0;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function normalizeStatus(yearGroup, rawStatusQ, finalStatus) {
+      const fs = (finalStatus || '').trim().toLowerCase();
+      const sq = (rawStatusQ || '').trim().toUpperCase();
+
+      if (fs === 'completed') return 'Completed';
+
+      if (yearGroup === '2026') {
+        if (fs === 'ongoing') return 'In Progress';
+        if (fs.includes('hold')) return 'On Hold';
+        if (fs.startsWith('cancel')) return 'Cancelled';
+        return 'Not Started';
+      } else {
+        if (sq === 'IP') return 'In Progress';
+        if (sq === 'CO') return 'Completed';
+        if (sq === 'HOL') return 'On Hold';
+        return 'Not Started';
+      }
+    }
+
+    function parseProjectsFromCSV(csvText) {
+      const rows = parseCSV(csvText);
+      const projects = [];
+      let currentDivision = 'Unspecified';
+      let currentYearGroup = '2020-2025';
+      let currentHeading = '';
+
+      // Headers on row 2 (index 1); data starts on row 3 (index 2)
+      for (let i = 2; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length === 0) continue;
+
+        const unitRaw = (r[0] || '').trim();
+        const codeRaw = (r[1] || '').trim();
+        const nameRaw = (r[2] || '').trim();
+        const isNumericUnit = unitRaw !== '' && /^\d+(\.\d+)?$/.test(unitRaw);
+
+        // Division heading row: text in col C, no code in col B, no numeric Unit in col A
+        if (nameRaw && !codeRaw && !isNumericUnit) {
+          currentHeading = nameRaw;
+          currentDivision = extractDivision(nameRaw);
+          currentYearGroup = extractYearGroup(nameRaw);
+          continue;
+        }
+
+        // Project row: text in col C AND (code in col B OR numeric Unit in col A)
+        if (nameRaw && (codeRaw || isNumericUnit)) {
+          const rawStatusQ = (r[16] || '').trim();
+          const finalStatus = (r[21] || '').trim();
+          const status = normalizeStatus(currentYearGroup, rawStatusQ, finalStatus);
+
+          const budget = parseMoney(r[22]);
+          const spent = parseMoney(r[23]);
+          const committed = parseMoney(r[24]);
+          const exp2025 = parseMoney(r[25]);
+          const exp2026 = parseMoney(r[26]);
+          const expected = exp2025 + exp2026;
+          const balance = parseMoney(r[27]);
+
+          const utilization = budget > 0
+            ? Math.max(0, Math.min(100, ((spent + committed + expected) / budget) * 100))
+            : 0;
+
+          projects.push({
+            id: projects.length + 1,
+            unit: unitRaw,
+            code: codeRaw || '—',
+            name: nameRaw,
+            division: currentDivision,
+            yearGroup: currentYearGroup,
+            heading: currentHeading,
+            capexYear: (r[3] || '').trim() || '—',
+            assetClass: (r[4] || '').trim() || 'Unspecified',
+            projectClass: (r[5] || '').trim() || '—',
+            owner: (r[6] || '').trim() || 'Unspecified',
+            leader: (r[7] || '').trim() || 'Unspecified',
+            machineDelivery: (r[8] || '').trim() || '—',
+            planStart: (r[9] || '').trim() || '—',
+            actualStart: (r[10] || '').trim() || '—',
+            rawStatusQ: rawStatusQ || '—',
+            presentAction: (r[17] || '').trim(),
+            nextAction: (r[18] || '').trim(),
+            planFinish: (r[19] || '').trim() || '—',
+            actualFinish: (r[20] || '').trim() || '—',
+            finalStatus: finalStatus || 'Unspecified',
+            status,
+            budget,
+            spent,
+            committed,
+            exp2025,
+            exp2026,
+            expected,
+            balance,
+            utilization,
+            remarks: (r[29] || '').trim(),
+            phasing: (r[32] || '').trim() || '—',
+            poNumber: (r[33] || '').trim() || '—',
+            prNumber: (r[34] || '').trim() || '—'
+          });
+        }
+      }
+      return projects;
+    }
+
+    // =========================================================================
+    // 4. FORMATTERS & HELPERS
+    // =========================================================================
+    function formatOMRShort(val, includePrefix = false) {
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      let body;
+      if (abs >= 1_000_000) body = `${(abs / 1_000_000).toFixed(2)}M`;
+      else if (abs >= 1_000) body = `${(abs / 1_000).toFixed(1)}K`;
+      else body = `${Math.round(abs).toLocaleString('en-US')}`;
+      return includePrefix ? `${sign}OMR ${body}` : `${sign}${body}`;
+    }
+
+    function formatOMRFull(val) {
+      const sign = val < 0 ? '-' : '';
+      return `${sign}OMR ${Math.round(Math.abs(val)).toLocaleString('en-US')}`;
+    }
+
+    function formatNum(val) {
+      return Math.round(val).toLocaleString('en-US');
+    }
+
+    function formatTimestamp(date) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const d = date.getDate();
+      const m = months[date.getMonth()];
+      const y = date.getFullYear();
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      return `${d} ${m} ${y}, ${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function statusBadgeHtml(status) {
+      const color = STATUS_COLORS[status] || '#8C8C8C';
+      return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap border" style="background:${color}15; color:${color}; border-color:${color}40;">
+        <span class="w-1.5 h-1.5 rounded-full" style="background:${color}"></span>${escapeHtml(status)}
+      </span>`;
+    }
+
+    // =========================================================================
+    // 5. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      allProjects: [],
+      presentDivisions: [],
+      budgetChartMode: 'total', // 'total' | 'vsSpent'
+      filters: {
+        division: 'ALL',
+        yearGroup: 'ALL',
+        status: 'ALL',
+        finalStatus: 'ALL',
+        assetClass: 'ALL',
+        owner: 'ALL',
+        leader: 'ALL',
+        minBudget: '',
+        maxBudget: '',
+        search: '',
+        activeBandId: null
+      },
+      sort: {
+        key: 'budget',
+        dir: 'desc'
+      },
+      charts: {
+        projectsByDivision: null,
+        statusDonut: null,
+        budgetByDivision: null
+      }
+    };
+
+    // =========================================================================
+    // 6. DATA LOADING (LIVE GOOGLE SHEET + SNAPSHOT FALLBACK + CSV UPLOAD)
+    // =========================================================================
+    function loadDataset(csvText, sourceMode) {
+      const parsed = parseProjectsFromCSV(csvText);
+      if (!parsed.length) {
+        showToast('Could not find valid project rows in the CSV file.');
+        return false;
+      }
+
+      state.allProjects = parsed;
+      const foundDivs = [...new Set(parsed.map(p => p.division))];
+      state.presentDivisions = [
+        ...KNOWN_DIVISIONS.filter(d => foundDivs.includes(d)),
+        ...foundDivs.filter(d => !KNOWN_DIVISIONS.includes(d)).sort()
+      ];
+
+      populateFilterDropdowns();
+      updateSyncBadge(sourceMode);
+      document.getElementById('lastRefreshedText').textContent =
+        `Last refreshed: ${formatTimestamp(new Date())}`;
+
+      renderAll();
+      return true;
+    }
+
+    function updateSyncBadge(mode) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        label.textContent = 'LIVE SYNCED · CLICK TO REFRESH';
+      } else if (mode === 'upload') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
+        label.textContent = 'UPLOADED CSV · CLICK FOR LIVE';
+      } else if (mode === 'loading') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0';
+        label.textContent = 'SYNCING SHEET...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-[#F59E0B] shrink-0';
+        label.textContent = 'SNAPSHOT · CLICK TO RETRY';
+      }
+    }
+
+    async function fetchLiveGoogleSheet(isManualClick = false) {
+      updateSyncBadge('loading');
+      for (const baseUrl of GOOGLE_SHEET_CSV_URLS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${baseUrl}${sep}_t=${Date.now()}`, {
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) continue;
+          const text = await res.text();
+          if (text.trim().startsWith('<!DOCTYPE') || text.includes('<html')) {
+            continue;
+          }
+          const ok = loadDataset(text, 'live');
+          if (ok) {
+            if (isManualClick) {
+              showToast(`Live Google Sheet synced (${state.allProjects.length} projects).`);
+            }
+            return;
+          }
+        } catch (_err) {
+          // Try next URL candidate
+        }
+      }
+
+      if (!state.allProjects.length) {
+        loadDataset(SNAPSHOT_CSV_DATA, 'snapshot');
+      } else {
+        updateSyncBadge('snapshot');
+        document.getElementById('lastRefreshedText').textContent =
+          `Last refreshed: ${formatTimestamp(new Date())}`;
+      }
+      if (isManualClick) {
+        showToast('Live sync blocked. Check Publish to Web CSV setting or upload CSV.');
+      }
+    }
+
+    // =========================================================================
+    // 7. FILTERING & SORTING
+    // =========================================================================
+    function populateFilterDropdowns() {
+      const fill = (id, values, allText) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = `<option value="ALL">${allText}</option>`;
+        values.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          el.appendChild(opt);
+        });
+        if (values.includes(prev)) el.value = prev;
+      };
+
+      const uniq = key => [...new Set(state.allProjects.map(p => p[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      fill('filterDivision', state.presentDivisions, 'All Divisions');
+      fill('filterFinalStatus', uniq('finalStatus'), 'All');
+      fill('filterAssetClass', uniq('assetClass'), 'All Asset Classes');
+      fill('filterOwner', uniq('owner'), 'All Owners');
+      fill('filterLeader', uniq('leader'), 'All Leaders');
+    }
+
+    function getFilteredProjects() {
+      const f = state.filters;
+      const q = f.search.trim().toLowerCase();
+      const minB = f.minBudget !== '' && !isNaN(Number(f.minBudget)) ? Number(f.minBudget) : null;
+      const maxB = f.maxBudget !== '' && !isNaN(Number(f.maxBudget)) ? Number(f.maxBudget) : null;
+
+      return state.allProjects.filter(p => {
+        if (f.division !== 'ALL' && p.division !== f.division) return false;
+        if (f.yearGroup !== 'ALL' && p.yearGroup !== f.yearGroup) return false;
+        if (f.status !== 'ALL' && p.status !== f.status) return false;
+        if (f.finalStatus !== 'ALL' && p.finalStatus !== f.finalStatus) return false;
+        if (f.assetClass !== 'ALL' && p.assetClass !== f.assetClass) return false;
+        if (f.owner !== 'ALL' && p.owner !== f.owner) return false;
+        if (f.leader !== 'ALL' && p.leader !== f.leader) return false;
+        if (minB !== null && p.budget < minB) return false;
+        if (maxB !== null && p.budget > maxB) return false;
+        if (q) {
+          const hay = [
+            p.code, p.name, p.division, p.owner, p.leader,
+            p.assetClass, p.status, p.finalStatus,
+            p.presentAction, p.nextAction, p.remarks
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function sortProjects(list) {
+      const { key, dir } = state.sort;
+      const mult = dir === 'asc' ? 1 : -1;
+      const numeric = new Set(['budget', 'spent', 'balance', 'utilization']);
+      return [...list].sort((a, b) => {
+        if (numeric.has(key)) return (a[key] - b[key]) * mult;
+        const av = String(a[key] || '').toLowerCase();
+        const bv = String(b[key] || '').toLowerCase();
+        return av < bv ? -1 * mult : av > bv ? 1 * mult : 0;
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDER HEADER, KPI CARDS & MIDDLE FINANCIAL BANNER
+    // =========================================================================
+    function renderKPIsAndBanner(projects) {
+      const totalAll = state.allProjects.length;
+      const budgetAll = state.allProjects.reduce((s, p) => s + p.budget, 0);
+
+      // Header pills reflect total portfolio
+      document.getElementById('headerTotalProjects').textContent = formatNum(totalAll);
+      document.getElementById('headerTotalBudget').textContent = formatOMRShort(budgetAll, true);
+
+      // Filter count badge
+      document.getElementById('showingCount').textContent = formatNum(projects.length);
+      document.getElementById('totalCount').textContent = formatNum(totalAll);
+
+      // Filtered metrics
+      const count = projects.length;
+      const inProgress = projects.filter(p => p.status === 'In Progress').length;
+      const completed = projects.filter(p => p.status === 'Completed').length;
+      const onHold = projects.filter(p => p.status === 'On Hold').length;
+      const activeDivs = new Set(projects.map(p => p.division)).size;
+
+      const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
+      const totalSpent = projects.reduce((s, p) => s + p.spent, 0);
+      const totalCommitted = projects.reduce((s, p) => s + p.committed, 0);
+      const totalExpected = projects.reduce((s, p) => s + p.expected, 0);
+      const totalBalance = projects.reduce((s, p) => s + p.balance, 0);
+
+      const utilization = totalBudget > 0
+        ? Math.max(0, Math.min(100, ((totalSpent + totalCommitted + totalExpected) / totalBudget) * 100))
+        : 0;
+      const spentPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+      const sharePct = n => count > 0 ? Math.round((n / count) * 100) : 0;
+
+      // Row 1 KPI Cards
+      document.getElementById('kpiTotalProjects').textContent = formatNum(count);
+      document.getElementById('kpiTotalProjectsSub').textContent =
+        state.filters.division === 'ALL'
+          ? (activeDivs === state.presentDivisions.length ? 'Across all divisions' : `Across ${activeDivs} divisions`)
+          : `${state.filters.division} division`;
+
+      document.getElementById('kpiInProgress').textContent = formatNum(inProgress);
+      document.getElementById('kpiInProgressSub').textContent = `${sharePct(inProgress)}% of total`;
+
+      document.getElementById('kpiCompleted').textContent = formatNum(completed);
+      document.getElementById('kpiCompletedSub').textContent = `${sharePct(completed)}% of total`;
+
+      document.getElementById('kpiOnHold').textContent = formatNum(onHold);
+      document.getElementById('kpiOnHoldSub').textContent = `${sharePct(onHold)}% of total`;
+
+      document.getElementById('kpiTotalBudget').textContent = formatOMRShort(totalBudget, false);
+      document.getElementById('kpiTotalBudgetSub').textContent =
+        `${spentPct}% spent (${formatOMRShort(totalSpent, false)})`;
+
+      // Middle Financial Banner
+      document.getElementById('finBudget').textContent = formatOMRShort(totalBudget, true);
+      document.getElementById('finSpent').textContent = formatOMRShort(totalSpent, true);
+      document.getElementById('finCommitted').textContent = formatOMRShort(totalCommitted, true);
+      document.getElementById('finExpected').textContent = formatOMRShort(totalExpected, true);
+      const balEl = document.getElementById('finBalance');
+      balEl.textContent = formatOMRShort(totalBalance, true);
+      balEl.style.color = totalBalance < 0 ? '#8B1E1E' : '#1E7E53';
+
+      document.getElementById('finUtilPct').textContent = `${utilization.toFixed(1)}%`;
+      document.getElementById('finUtilBar').style.width = `${utilization.toFixed(1)}%`;
+    }
+
+    // =========================================================================
+    // 9. RENDER 3-COLUMN CHARTS
+    // =========================================================================
+    function renderCharts(projects) {
+      const divisions = state.presentDivisions;
+      const divColors = divisions.map(d => DIVISION_COLORS[d] || '#8B1E1E');
+      const countsByDiv = divisions.map(d => projects.filter(p => p.division === d).length);
+      const budgetByDiv = divisions.map(d => projects.filter(p => p.division === d).reduce((s, p) => s + p.budget, 0));
+      const spentByDiv = divisions.map(d => projects.filter(p => p.division === d).reduce((s, p) => s + p.spent, 0));
+
+      // --- CHART 1: Projects by Division (Horizontal Bar) ---
+      if (state.charts.projectsByDivision) state.charts.projectsByDivision.destroy();
+      const maxCount = Math.max(5, ...countsByDiv);
+      state.charts.projectsByDivision = new Chart(
+        document.getElementById('projectsByDivisionChart').getContext('2d'),
+        {
+          type: 'bar',
+          data: {
+            labels: divisions,
+            datasets: [{
+              data: countsByDiv,
+              backgroundColor: divColors,
+              borderRadius: 4,
+              barThickness: 16
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { right: 28 } },
+            onClick: (_evt, els) => {
+              if (els.length) openDivisionModal(divisions[els[0].index]);
+            },
+            onHover: (evt, els) => {
+              evt.native.target.style.cursor = els.length ? 'pointer' : 'default';
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#2A1E1E',
+                callbacks: { label: ctx => ` ${ctx.raw} projects (click for summary)` }
+              },
+              datalabels: {
+                anchor: 'end',
+                align: 'right',
+                offset: 5,
+                color: '#2A1E1E',
+                font: { size: 11, weight: '700' },
+                formatter: v => v
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                suggestedMax: Math.ceil(maxCount * 1.15),
+                grid: { color: '#F2EBE1' },
+                ticks: { color: '#7A6C66', precision: 0, font: { size: 10 } }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: '#2A1E1E', font: { size: 11, weight: '500' } }
+              }
+            }
+          }
+        }
+      );
+
+      // --- CHART 2: Status Distribution (Doughnut) ---
+      const statusOrder = ['In Progress', 'Completed', 'On Hold', 'Not Started', 'Cancelled'];
+      const statusCounts = statusOrder.map(st => projects.filter(p => p.status === st).length);
+      const statusColors = statusOrder.map(st => STATUS_COLORS[st]);
+
+      if (state.charts.statusDonut) state.charts.statusDonut.destroy();
+      state.charts.statusDonut = new Chart(
+        document.getElementById('statusDonutChart').getContext('2d'),
+        {
+          type: 'doughnut',
+          data: {
+            labels: statusOrder,
+            datasets: [{
+              data: statusCounts,
+              backgroundColor: statusColors,
+              borderColor: '#FFFFFF',
+              borderWidth: 2.5,
+              hoverOffset: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            onClick: (_evt, els) => {
+              if (els.length) toggleStatusFilter(statusOrder[els[0].index]);
+            },
+            onHover: (evt, els) => {
+              evt.native.target.style.cursor = els.length ? 'pointer' : 'default';
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#2A1E1E',
+                callbacks: {
+                  label: ctx => {
+                    const pct = projects.length ? ((ctx.raw / projects.length) * 100).toFixed(1) : '0.0';
+                    return ` ${ctx.label}: ${ctx.raw} (${pct}%)`;
+                  }
+                }
+              },
+              datalabels: {
+                color: '#FFFFFF',
+                font: { size: 11, weight: '700' },
+                display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+                formatter: v => v
+              }
+            }
+          }
+        }
+      );
+
+      // Compact Bottom Legend
+      const legendEl = document.getElementById('statusLegend');
+      legendEl.innerHTML = statusOrder.map((st, idx) => {
+        const active = state.filters.status === st;
+        const count = statusCounts[idx];
+        return `
+          <button
+            type="button"
+            onclick="toggleStatusFilter('${st}')"
+            class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+              active ? 'bg-atyab-goldPale font-bold text-atyab-ink' : 'text-atyab-muted hover:text-atyab-ink'
+            }"
+          >
+            <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${STATUS_COLORS[st]}"></span>
+            <span>${st}</span>
+            <span class="text-[10px] font-semibold tabular-nums opacity-75">(${count})</span>
+          </button>
+        `;
+      }).join('');
+
+      // --- CHART 3: Budget by Division (Vertical Bar / Toggleable Budget vs Spent) ---
+      if (state.charts.budgetByDivision) state.charts.budgetByDivision.destroy();
+      const isVsMode = state.budgetChartMode === 'vsSpent';
+      const maxBudget = Math.max(100000, ...budgetByDiv, ...spentByDiv);
+
+      const datasets = isVsMode
+        ? [
+            {
+              label: 'Total Budget',
+              data: budgetByDiv,
+              backgroundColor: '#8B1E1E',
+              borderRadius: 4,
+              maxBarThickness: 18
+            },
+            {
+              label: 'Actual Spent',
+              data: spentByDiv,
+              backgroundColor: '#B8860B',
+              borderRadius: 4,
+              maxBarThickness: 18
+            }
+          ]
+        : [
+            {
+              label: 'Total Budget',
+              data: budgetByDiv,
+              backgroundColor: divColors,
+              borderRadius: 4,
+              maxBarThickness: 28
+            }
+          ];
+
+      state.charts.budgetByDivision = new Chart(
+        document.getElementById('budgetByDivisionChart').getContext('2d'),
+        {
+          type: 'bar',
+          data: { labels: divisions, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 20 } },
+            onClick: (_evt, els) => {
+              if (els.length) openDivisionModal(divisions[els[0].index]);
+            },
+            onHover: (evt, els) => {
+              evt.native.target.style.cursor = els.length ? 'pointer' : 'default';
+            },
+            plugins: {
+              legend: {
+                display: isVsMode,
+                position: 'bottom',
+                labels: { boxWidth: 10, font: { size: 10, weight: '600' }, color: '#2A1E1E' }
+              },
+              tooltip: {
+                backgroundColor: '#2A1E1E',
+                callbacks: {
+                  label: ctx => ` ${ctx.dataset.label}: ${formatOMRFull(ctx.raw)}`
+                }
+              },
+              datalabels: {
+                display: !isVsMode,
+                anchor: 'end',
+                align: 'top',
+                offset: 2,
+                color: '#2A1E1E',
+                font: { size: 9.5, weight: '700' },
+                formatter: v => (v > 0 ? formatOMRShort(v, false) : '')
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: '#5C4F4A',
+                  font: { size: 10, weight: '500' },
+                  maxRotation: 42,
+                  minRotation: 35
+                }
+              },
+              y: {
+                beginAtZero: true,
+                suggestedMax: maxBudget * 1.18,
+                grid: { color: '#F2EBE1' },
+                ticks: {
+                  color: '#7A6C66',
+                  font: { size: 10 },
+                  callback: v => {
+                    if (v === 0) return '0';
+                    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+                    if (v >= 1_000) return `${Math.round(v / 1_000)}K`;
+                    return v;
+                  }
+                }
+              }
+            }
+          }
+        }
+      );
+    }
+
+    function toggleStatusFilter(st) {
+      state.filters.status = state.filters.status === st ? 'ALL' : st;
+      document.getElementById('filterStatus').value = state.filters.status;
+      renderAll();
+    }
+
+    // =========================================================================
+    // 10. BUDGET SCALE TABLE
+    // =========================================================================
+    function renderBudgetScale(projects) {
+      const tbody = document.getElementById('budgetScaleBody');
+      const total = projects.length;
+      const clearBtn = document.getElementById('clearBandBtn');
+      clearBtn.classList.toggle('hidden', !state.filters.activeBandId);
+
+      tbody.innerHTML = BUDGET_BANDS.map(band => {
+        const items = projects.filter(p => p.budget >= band.min && p.budget <= band.max);
+        const count = items.length;
+        const pct = total > 0 ? (count / total) * 100 : 0;
+        const sumBudget = items.reduce((s, p) => s + p.budget, 0);
+        const sumSpent = items.reduce((s, p) => s + p.spent, 0);
+        const active = state.filters.activeBandId === band.id;
+
+        return `
+          <tr onclick="toggleBudgetBand('${band.id}')" class="cursor-pointer transition-colors ${active ? 'bg-atyab-goldPale/80 font-semibold' : 'hover:bg-atyab-cream/70'}">
+            <td class="py-2 px-3 font-medium text-atyab-ink whitespace-nowrap">
+              <span class="inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${active ? 'bg-atyab-crimson' : 'bg-atyab-gold'}"></span>
+                ${band.label}
+              </span>
+            </td>
+            <td class="py-2 px-3 text-right font-bold text-atyab-ink">${count}</td>
+            <td class="py-2 px-3">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 rounded-full bg-atyab-cream overflow-hidden border border-atyab-border">
+                  <div class="h-full rounded-full bg-atyab-crimson" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+                <span class="text-[11px] text-atyab-muted w-9 text-right">${pct.toFixed(0)}%</span>
+              </div>
+            </td>
+            <td class="py-2 px-3 text-right text-atyab-ink whitespace-nowrap">${formatOMRFull(sumBudget)}</td>
+            <td class="py-2 px-3 text-right text-atyab-muted whitespace-nowrap">${formatOMRFull(sumSpent)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleBudgetBand(bandId) {
+      const minEl = document.getElementById('filterMinBudget');
+      const maxEl = document.getElementById('filterMaxBudget');
+      if (state.filters.activeBandId === bandId) {
+        state.filters.activeBandId = null;
+        state.filters.minBudget = '';
+        state.filters.maxBudget = '';
+        minEl.value = '';
+        maxEl.value = '';
+      } else {
+        const b = BUDGET_BANDS.find(x => x.id === bandId);
+        if (!b) return;
+        state.filters.activeBandId = bandId;
+        state.filters.minBudget = String(b.min);
+        state.filters.maxBudget = b.max === Infinity ? '' : String(Math.floor(b.max));
+        minEl.value = state.filters.minBudget;
+        maxEl.value = state.filters.maxBudget;
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 11. SORTABLE PROJECT REGISTER
+    // =========================================================================
+    function renderProjectRegister(projects) {
+      const sorted = sortProjects(projects);
+      const tbody = document.getElementById('projectTableBody');
+      document.getElementById('registerCountPill').textContent =
+        `${sorted.length} project${sorted.length === 1 ? '' : 's'}`;
+
+      document.querySelectorAll('.sortable-th').forEach(th => {
+        const ind = th.querySelector('.sort-ind');
+        if (th.dataset.sort === state.sort.key) {
+          ind.textContent = state.sort.dir === 'asc' ? '▲' : '▼';
+          ind.classList.remove('opacity-40');
+          ind.classList.add('text-atyab-crimson');
+        } else {
+          ind.textContent = '↕';
+          ind.classList.add('opacity-40');
+          ind.classList.remove('text-atyab-crimson');
+        }
+      });
+
+      if (!sorted.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="py-10 text-center text-atyab-muted">
+              No projects match the current filter criteria.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(p => {
+        const divColor = DIVISION_COLORS[p.division] || '#8B1E1E';
+        const negBal = p.balance < 0;
+        const utilPct = p.utilization.toFixed(1);
+        return `
+          <tr onclick="openProjectModal(${p.id})" class="hover:bg-atyab-goldPale/40 transition-colors cursor-pointer group">
+            <td class="py-2.5 px-3.5 font-mono text-xs font-semibold text-atyab-crimson whitespace-nowrap">${escapeHtml(p.code)}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold text-atyab-ink group-hover:text-atyab-crimson transition-colors">${escapeHtml(p.name)}</div>
+              <div class="text-[10px] text-atyab-muted mt-0.5">${escapeHtml(p.yearGroup)} &bull; ${escapeHtml(p.assetClass)}</div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); openDivisionModal('${escapeHtml(p.division)}')"
+                title="View ${escapeHtml(p.division)} Division Summary"
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border hover:opacity-85 transition-opacity cursor-pointer"
+                style="background:${divColor}14; color:${divColor}; border-color:${divColor}35;"
+              >
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${divColor}"></span>
+                ${escapeHtml(p.division)}
+              </button>
+            </td>
+            <td class="py-2.5 px-3 text-atyab-ink whitespace-nowrap">${escapeHtml(p.owner)}</td>
+            <td class="py-2.5 px-3 text-atyab-muted whitespace-nowrap">${escapeHtml(p.leader)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${statusBadgeHtml(p.status)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-atyab-ink whitespace-nowrap">${formatOMRFull(p.budget)}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-atyab-ink whitespace-nowrap">${formatOMRFull(p.spent)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold tabular-nums whitespace-nowrap ${negBal ? 'text-[#8B1E1E]' : 'text-[#1E7E53]'}">${formatOMRFull(p.balance)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5 justify-end">
+                <div class="w-12 h-1.5 rounded-full bg-atyab-cream overflow-hidden border border-atyab-border">
+                  <div class="h-full rounded-full ${p.utilization >= 90 ? 'bg-[#8B1E1E]' : 'bg-[#B8860B]'}" style="width:${utilPct}%"></div>
+                </div>
+                <span class="text-[11px] font-semibold tabular-nums w-10 text-right">${utilPct}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3.5 text-right text-xs tabular-nums text-atyab-muted whitespace-nowrap">${escapeHtml(p.planFinish)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. PROJECT DETAILS MODAL
+    // =========================================================================
+    function openProjectModal(id) {
+      const p = state.allProjects.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('pmTitle').textContent = p.name;
+      document.getElementById('pmBadges').innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-white/15 border border-white/25 text-[11px] font-mono font-bold">${escapeHtml(p.code)}</span>
+        <span class="px-2 py-0.5 rounded bg-atyab-gold text-white text-[11px] font-semibold">${escapeHtml(p.division)}</span>
+        <span class="px-2 py-0.5 rounded bg-black/25 text-amber-100 text-[11px] font-semibold">${escapeHtml(p.yearGroup)}</span>
+        <span class="px-2 py-0.5 rounded bg-white text-atyab-ink text-[11px] font-bold">${escapeHtml(p.status)}</span>
+        <span class="px-2 py-0.5 rounded bg-white/10 border border-white/20 text-white/90 text-[11px]">Final: ${escapeHtml(p.finalStatus)}</span>
+      `;
+
+      const finItems = [
+        ['Budget', formatOMRFull(p.budget), 'text-[#B8860B]'],
+        ['Actual Spent', formatOMRFull(p.spent), 'text-[#8B1E1E]'],
+        ['Committed', formatOMRFull(p.committed), 'text-[#8B1E1E]'],
+        ['2025 Expected', formatOMRFull(p.exp2025), 'text-atyab-ink'],
+        ['2026 Expected', formatOMRFull(p.exp2026), 'text-atyab-ink'],
+        ['Balance', formatOMRFull(p.balance), p.balance < 0 ? 'text-[#8B1E1E]' : 'text-[#1E7E53]'],
+        ['Utilization', `${p.utilization.toFixed(1)}%`, 'text-atyab-ink']
+      ];
+
+      const metaItems = [
+        ['Owner', p.owner], ['Project Leader', p.leader], ['Asset Class', p.assetClass], ['Class', p.projectClass],
+        ['CAPEX Year', p.capexYear], ['Machine Delivery', p.machineDelivery],
+        ['Plan Start', p.planStart], ['Actual Start', p.actualStart],
+        ['Plan Finish', p.planFinish], ['Actual Finish', p.actualFinish],
+        ['Phasing', p.phasing], ['Col Q Status', p.rawStatusQ],
+        ['PO #', p.poNumber], ['PR #', p.prNumber]
+      ];
+
+      document.getElementById('pmBody').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+          ${finItems.map(([lbl, val, cls]) => `
+            <div class="bg-white rounded-xl border border-atyab-border p-2.5 shadow-sm">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-atyab-muted">${lbl}</div>
+              <div class="mt-1 text-xs sm:text-sm font-bold tabular-nums ${cls}">${val}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#8B1E1E] p-3.5 shadow-sm">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#8B1E1E] mb-1">Present Action (Col R)</div>
+            <p class="text-xs sm:text-sm text-atyab-ink leading-relaxed">${p.presentAction ? escapeHtml(p.presentAction) : '<span class="text-atyab-muted italic">None recorded</span>'}</p>
+          </div>
+          <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#B8860B] p-3.5 shadow-sm">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#B8860B] mb-1">Next Action (Col S)</div>
+            <p class="text-xs sm:text-sm text-atyab-ink leading-relaxed">${p.nextAction ? escapeHtml(p.nextAction) : '<span class="text-atyab-muted italic">None recorded</span>'}</p>
+          </div>
+          <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#1E7E53] p-3.5 shadow-sm">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[#1E7E53] mb-1">Remarks (Col AD)</div>
+            <p class="text-xs sm:text-sm text-atyab-ink leading-relaxed">${p.remarks ? escapeHtml(p.remarks) : '<span class="text-atyab-muted italic">None recorded</span>'}</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-atyab-border p-4 shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-2.5">Schedule &amp; Reference Details</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
+            ${metaItems.map(([k, v]) => `
+              <div>
+                <div class="text-[10px] uppercase font-semibold text-atyab-muted">${k}</div>
+                <div class="font-semibold text-atyab-ink break-words mt-0.5">${escapeHtml(v)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('projectModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('projectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 13. DIVISION SUMMARY MODAL (ALL YEARS / 2020-2025 / 2026)
+    // =========================================================================
+    let activeModalDivision = '';
+
+    function summarizeSlice(list) {
+      const count = list.length;
+      const completed = list.filter(p => p.status === 'Completed').length;
+      const inProgress = list.filter(p => p.status === 'In Progress').length;
+      const onHold = list.filter(p => p.status === 'On Hold').length;
+      const budget = list.reduce((s, p) => s + p.budget, 0);
+      const spent = list.reduce((s, p) => s + p.spent, 0);
+      const committed = list.reduce((s, p) => s + p.committed, 0);
+      const balance = list.reduce((s, p) => s + p.balance, 0);
+      return { count, completed, inProgress, onHold, budget, spent, committed, balance };
+    }
+
+    function openDivisionModal(div) {
+      activeModalDivision = state.presentDivisions.includes(div) ? div : state.presentDivisions[0];
+      const switcher = document.getElementById('dmSwitcher');
+      switcher.innerHTML = state.presentDivisions.map(d =>
+        `<option value="${escapeHtml(d)}" class="text-atyab-ink" ${d === activeModalDivision ? 'selected' : ''}>${escapeHtml(d)} Division</option>`
+      ).join('');
+
+      renderDivisionModalBody(activeModalDivision);
+      const modal = document.getElementById('divisionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderDivisionModalBody(div) {
+      activeModalDivision = div;
+      document.getElementById('dmTitle').textContent = `${div} Division — CAPEX Summary`;
+
+      const all = state.allProjects.filter(p => p.division === div);
+      const yOld = all.filter(p => p.yearGroup === '2020-2025');
+      const yNew = all.filter(p => p.yearGroup === '2026');
+
+      const panels = [
+        { title: 'All Years', sub: 'Combined Portfolio', border: 'border-t-[#8B1E1E]', data: summarizeSlice(all) },
+        { title: '2020–2025', sub: 'Legacy & Carryover', border: 'border-t-[#B8860B]', data: summarizeSlice(yOld) },
+        { title: '2026', sub: '2026 CAPEX Plan', border: 'border-t-[#1E7E53]', data: summarizeSlice(yNew) }
+      ];
+
+      document.getElementById('dmBody').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${panels.map(panel => `
+            <div class="bg-white rounded-xl border border-atyab-border border-t-4 ${panel.border} p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-serif text-base font-bold text-atyab-ink">${panel.title}</h4>
+                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-atyab-cream text-atyab-muted border border-atyab-border">${panel.sub}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center">
+                <div class="bg-atyab-cream/70 rounded-lg p-2">
+                  <div class="text-[9px] font-bold uppercase text-atyab-muted">Total</div>
+                  <div class="text-base font-bold text-[#8B1E1E] tabular-nums">${panel.data.count}</div>
+                </div>
+                <div class="bg-atyab-cream/70 rounded-lg p-2">
+                  <div class="text-[9px] font-bold uppercase text-atyab-muted">Done</div>
+                  <div class="text-base font-bold text-[#1E7E53] tabular-nums">${panel.data.completed}</div>
+                </div>
+                <div class="bg-atyab-cream/70 rounded-lg p-2">
+                  <div class="text-[9px] font-bold uppercase text-atyab-muted">In Prog</div>
+                  <div class="text-base font-bold text-[#1D6396] tabular-nums">${panel.data.inProgress}</div>
+                </div>
+                <div class="bg-atyab-cream/70 rounded-lg p-2">
+                  <div class="text-[9px] font-bold uppercase text-atyab-muted">Hold</div>
+                  <div class="text-base font-bold text-[#B8860B] tabular-nums">${panel.data.onHold}</div>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-xs pt-2 border-t border-atyab-border/70 tabular-nums">
+                <div class="flex justify-between"><span class="text-atyab-muted">Budget</span><strong class="text-[#B8860B]">${formatOMRFull(panel.data.budget)}</strong></div>
+                <div class="flex justify-between"><span class="text-atyab-muted">Actual Spent</span><strong class="text-[#8B1E1E]">${formatOMRFull(panel.data.spent)}</strong></div>
+                <div class="flex justify-between"><span class="text-atyab-muted">Committed</span><strong class="text-atyab-ink">${formatOMRFull(panel.data.committed)}</strong></div>
+                <div class="flex justify-between"><span class="text-atyab-muted">Balance</span><strong class="${panel.data.balance < 0 ? 'text-[#8B1E1E]' : 'text-[#1E7E53]'}">${formatOMRFull(panel.data.balance)}</strong></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function closeDivisionModal() {
+      const modal = document.getElementById('divisionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 14. MASTER RENDER & EVENT WIRING
+    // =========================================================================
+    function renderAll() {
+      const filtered = getFilteredProjects();
+      renderKPIsAndBanner(filtered);
+      renderCharts(filtered);
+      renderBudgetScale(filtered);
+      renderProjectRegister(filtered);
+    }
+
+    function bindEvents() {
+      // Dropdown filters
+      const dropdownMap = [
+        ['filterDivision', 'division'],
+        ['filterYear', 'yearGroup'],
+        ['filterStatus', 'status'],
+        ['filterFinalStatus', 'finalStatus'],
+        ['filterAssetClass', 'assetClass'],
+        ['filterOwner', 'owner'],
+        ['filterLeader', 'leader']
+      ];
+      dropdownMap.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', e => {
+          state.filters[key] = e.target.value;
+          renderAll();
+        });
+      });
+
+      // Min/Max budget & Search
+      document.getElementById('filterMinBudget').addEventListener('input', e => {
+        state.filters.minBudget = e.target.value;
+        state.filters.activeBandId = null;
+        renderAll();
+      });
+      document.getElementById('filterMaxBudget').addEventListener('input', e => {
+        state.filters.maxBudget = e.target.value;
+        state.filters.activeBandId = null;
+        renderAll();
+      });
+      document.getElementById('filterSearch').addEventListener('input', e => {
+        state.filters.search = e.target.value;
+        renderAll();
+      });
+
+      // Clear All Filters
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        state.filters = {
+          division: 'ALL', yearGroup: 'ALL', status: 'ALL', finalStatus: 'ALL',
+          assetClass: 'ALL', owner: 'ALL', leader: 'ALL',
+          minBudget: '', maxBudget: '', search: '', activeBandId: null
+        };
+        dropdownMap.forEach(([id]) => { document.getElementById(id).value = 'ALL'; });
+        document.getElementById('filterMinBudget').value = '';
+        document.getElementById('filterMaxBudget').value = '';
+        document.getElementById('filterSearch').value = '';
+        renderAll();
+      });
+
+      // Clear Budget Band
+      document.getElementById('clearBandBtn').addEventListener('click', () => {
+        state.filters.activeBandId = null;
+        state.filters.minBudget = '';
+        state.filters.maxBudget = '';
+        document.getElementById('filterMinBudget').value = '';
+        document.getElementById('filterMaxBudget').value = '';
+        renderAll();
+      });
+
+      // Chart 3 Mode Toggle
+      const btnTotal = document.getElementById('modeTotalBudgetBtn');
+      const btnVs = document.getElementById('modeBudgetSpentBtn');
+      btnTotal.addEventListener('click', () => {
+        state.budgetChartMode = 'total';
+        btnTotal.className = 'px-2 py-1 rounded-md bg-[#8B1E1E] text-white transition-colors cursor-pointer';
+        btnVs.className = 'px-2 py-1 rounded-md text-atyab-muted hover:text-atyab-ink transition-colors cursor-pointer';
+        renderCharts(getFilteredProjects());
+      });
+      btnVs.addEventListener('click', () => {
+        state.budgetChartMode = 'vsSpent';
+        btnVs.className = 'px-2 py-1 rounded-md bg-[#8B1E1E] text-white transition-colors cursor-pointer';
+        btnTotal.className = 'px-2 py-1 rounded-md text-atyab-muted hover:text-atyab-ink transition-colors cursor-pointer';
+        renderCharts(getFilteredProjects());
+      });
+
+      // Sortable table headers
+      document.querySelectorAll('.sortable-th').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sort.key === key) {
+            state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sort.key = key;
+            state.sort.dir = ['budget', 'spent', 'balance', 'utilization'].includes(key) ? 'desc' : 'asc';
+          }
+          renderProjectRegister(getFilteredProjects());
+        });
+      });
+
+      // Live Sync Button
+      document.getElementById('syncBtn').addEventListener('click', () => {
+        fetchLiveGoogleSheet(true);
+      });
+
+      // Manual CSV Upload
+      document.getElementById('csvUploadInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const ok = loadDataset(ev.target.result, 'upload');
+          if (ok) showToast(`Loaded "${file.name}" (${state.allProjects.length} projects).`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Modals
+      document.getElementById('closeProjectModalBtn').addEventListener('click', closeProjectModal);
+      document.getElementById('closeDivisionModalBtn').addEventListener('click', closeDivisionModal);
+      document.getElementById('projectModal').addEventListener('click', e => {
+        if (e.target.id === 'projectModal') closeProjectModal();
+      });
+      document.getElementById('divisionModal').addEventListener('click', e => {
+        if (e.target.id === 'divisionModal') closeDivisionModal();
+      });
+      document.getElementById('dmSwitcher').addEventListener('change', e => {
+        renderDivisionModalBody(e.target.value);
+      });
+      document.getElementById('dmFilterBtn').addEventListener('click', () => {
+        state.filters.division = activeModalDivision;
+        document.getElementById('filterDivision').value = activeModalDivision;
+        closeDivisionModal();
+        renderAll();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeProjectModal();
+          closeDivisionModal();
+        }
+      });
+    }
+
+    // Boot: load embedded snapshot immediately for instant render, then attempt live sync
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        bindEvents();
+        loadDataset(SNAPSHOT_CSV_DATA, 'snapshot');
+        fetchLiveGoogleSheet(false);
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
