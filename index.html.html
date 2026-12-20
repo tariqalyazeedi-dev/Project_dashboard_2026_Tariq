@@ -58,13 +58,11 @@
       font-family: 'Playfair Display', Georgia, serif;
       font-variant-numeric: lining-nums tabular-nums;
     }
-    /* Compact slim filter controls */
     .filter-control {
       height: 30px;
       font-size: 12px;
       line-height: 1;
     }
-    /* Custom refined scrollbars */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -85,13 +83,6 @@
     }
     .modal-animate {
       animation: modalFadeIn 0.16s ease-out forwards;
-    }
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .spin-anim {
-      animation: spinSlow 0.9s linear infinite;
     }
   </style>
 </head>
@@ -124,18 +115,16 @@
         <!-- Right: Sync Pill + Upload CSV + Summary Pills + Timestamp -->
         <div class="flex flex-col lg:items-end gap-1">
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Live Sync Pill Button -->
             <button
               id="syncBtn"
               type="button"
-              title="Click to fetch live data from the Google Sheet"
+              title="Click to fetch live data from the published Google Sheet"
               class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-white transition-colors cursor-pointer"
             >
               <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
               <span id="syncLabel">CONNECTING...</span>
             </button>
 
-            <!-- Secondary Upload CSV Button -->
             <label
               for="csvUploadInput"
               title="Manually upload an exported Sheet1 CSV file"
@@ -148,22 +137,19 @@
               <input id="csvUploadInput" type="file" accept=".csv,text/csv" class="hidden" />
             </label>
 
-            <!-- Total Projects Translucent Pill -->
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-medium text-white/90 tabular-nums">
               <span>Total Projects</span>
               <strong id="headerTotalProjects" class="text-amber-300 font-bold">0</strong>
             </div>
 
-            <!-- Budget Translucent Pill -->
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-medium text-white/90 tabular-nums">
               <span>Budget</span>
               <strong id="headerTotalBudget" class="text-amber-300 font-bold">OMR 0</strong>
             </div>
           </div>
 
-          <!-- Timestamp -->
           <div id="lastRefreshedText" class="text-[10px] text-white/65 italic tabular-nums">
-            Last refreshed: —
+            Data source: embedded snapshot
           </div>
         </div>
 
@@ -176,7 +162,6 @@
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2">
       <div class="flex flex-wrap xl:flex-nowrap items-end gap-2">
 
-        <!-- Division -->
         <div class="min-w-[110px] flex-1">
           <label for="filterDivision" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Division</label>
           <select id="filterDivision" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -184,7 +169,6 @@
           </select>
         </div>
 
-        <!-- Year -->
         <div class="min-w-[92px] w-[100px]">
           <label for="filterYear" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Year</label>
           <select id="filterYear" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -194,7 +178,6 @@
           </select>
         </div>
 
-        <!-- Status -->
         <div class="min-w-[100px] w-[112px]">
           <label for="filterStatus" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Status</label>
           <select id="filterStatus" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -207,7 +190,6 @@
           </select>
         </div>
 
-        <!-- Final Status -->
         <div class="min-w-[90px] w-[105px]">
           <label for="filterFinalStatus" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Final Status</label>
           <select id="filterFinalStatus" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -215,7 +197,6 @@
           </select>
         </div>
 
-        <!-- Asset Class -->
         <div class="min-w-[108px] flex-1">
           <label for="filterAssetClass" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Asset Class</label>
           <select id="filterAssetClass" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -223,7 +204,6 @@
           </select>
         </div>
 
-        <!-- Owner -->
         <div class="min-w-[95px] flex-1">
           <label for="filterOwner" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Owner</label>
           <select id="filterOwner" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -231,7 +211,6 @@
           </select>
         </div>
 
-        <!-- Leader -->
         <div class="min-w-[95px] flex-1">
           <label for="filterLeader" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Leader</label>
           <select id="filterLeader" class="filter-control w-full px-2 rounded-md bg-white border border-[#DED4C8] text-atyab-ink focus:outline-none focus:border-atyab-gold focus:ring-1 focus:ring-atyab-gold/40">
@@ -239,7 +218,6 @@
           </select>
         </div>
 
-        <!-- Min / Max OMR -->
         <div class="w-[144px] shrink-0">
           <label class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Min / Max OMR</label>
           <div class="flex items-center gap-1">
@@ -248,7 +226,6 @@
           </div>
         </div>
 
-        <!-- Search -->
         <div class="min-w-[150px] flex-[1.4]">
           <label for="filterSearch" class="block text-[10px] font-bold uppercase tracking-wider text-atyab-muted mb-1">Search</label>
           <div class="relative">
@@ -259,7 +236,6 @@
           </div>
         </div>
 
-        <!-- Clear All -->
         <button
           id="clearAllBtn"
           type="button"
@@ -268,7 +244,6 @@
           Clear All
         </button>
 
-        <!-- Showing X of Y Cream Pill -->
         <div id="showingBadge" class="filter-control shrink-0 inline-flex items-center px-2.5 rounded-md bg-[#F4ECE0] border border-[#E5D8C5] text-[11px] text-atyab-muted tabular-nums whitespace-nowrap">
           Showing <strong id="showingCount" class="mx-1 text-atyab-crimson font-bold">0</strong> of <strong id="totalCount" class="ml-1 text-atyab-ink font-bold">0</strong>
         </div>
@@ -277,43 +252,38 @@
     </div>
   </section>
 
-  <!-- Inline Toast Notification (replaces alert) -->
-  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium bg-atyab-ink text-white border-atyab-gold/50"></div>
+  <!-- Inline Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl shadow-lg border text-xs font-medium bg-atyab-ink text-white border-atyab-gold/60 leading-relaxed"></div>
 
   <!-- ==================== MAIN DASHBOARD CANVAS ==================== -->
   <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4">
 
     <!-- ==================== 3. ROW 1 — 5 KPI CARDS ==================== -->
     <section aria-label="Primary KPIs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-      <!-- Card 1: Total Projects -->
       <div class="bg-white rounded-xl border border-atyab-crimson/70 border-l-4 border-l-[#8B1E1E] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
         <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Total Projects</div>
         <div id="kpiTotalProjects" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#8B1E1E] leading-tight mt-1">0</div>
         <div id="kpiTotalProjectsSub" class="text-[11px] text-atyab-muted mt-1">Across all divisions</div>
       </div>
 
-      <!-- Card 2: In Progress -->
       <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#1D6396] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
         <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">In Progress</div>
         <div id="kpiInProgress" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#1D6396] leading-tight mt-1">0</div>
         <div id="kpiInProgressSub" class="text-[11px] text-atyab-muted mt-1">0% of total</div>
       </div>
 
-      <!-- Card 3: Completed -->
       <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#1E7E53] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
         <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Completed</div>
         <div id="kpiCompleted" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#1E7E53] leading-tight mt-1">0</div>
         <div id="kpiCompletedSub" class="text-[11px] text-atyab-muted mt-1">0% of total</div>
       </div>
 
-      <!-- Card 4: On Hold -->
       <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#B8860B] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)]">
         <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">On Hold</div>
         <div id="kpiOnHold" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#B8860B] leading-tight mt-1">0</div>
         <div id="kpiOnHoldSub" class="text-[11px] text-atyab-muted mt-1">0% of total</div>
       </div>
 
-      <!-- Card 5: Total Budget (OMR) -->
       <div class="bg-white rounded-xl border border-atyab-border border-l-4 border-l-[#B8860B] px-4 py-3.5 shadow-[0_2px_6px_rgba(42,30,30,0.05)] col-span-2 sm:col-span-1">
         <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Total Budget (OMR)</div>
         <div id="kpiTotalBudget" class="kpi-num text-3xl sm:text-[34px] font-bold text-[#B8860B] leading-tight mt-1">0</div>
@@ -321,13 +291,11 @@
       </div>
     </section>
 
-    <!-- ==================== 4. MIDDLE FINANCIAL SUMMARY & UTILIZATION BANNER ==================== -->
+    <!-- ==================== 4. MIDDLE FINANCIAL SUMMARY & PROGRESS BANNER ==================== -->
     <section aria-label="Financial Summary Banner" class="bg-[#FBF6EC] rounded-xl border border-[#E5D9C5] shadow-[0_2px_6px_rgba(42,30,30,0.04)] overflow-hidden">
-      <!-- Crisp 2px Crimson-to-Gold Top Accent Bar -->
       <div class="h-[3px] w-full bg-gradient-to-r from-[#8B1E1E] via-[#B8860B] to-[#8B1E1E]"></div>
 
       <div class="px-5 py-4 space-y-4">
-        <!-- 5 Equal Financial Columns -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           <div>
             <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-atyab-muted">Budget</div>
@@ -351,17 +319,31 @@
           </div>
         </div>
 
-        <!-- Bottom-Left Budget Utilization Bar -->
-        <div class="max-w-[320px] pt-1">
-          <div class="flex items-center justify-between text-[11px] mb-1.5">
-            <span class="font-bold uppercase tracking-[0.1em] text-atyab-muted">Budget Utilization</span>
-            <span id="finUtilPct" class="font-bold text-atyab-ink tabular-nums">0.0%</span>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1 border-t border-[#E5D9C5]/70">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-bold uppercase tracking-[0.1em] text-atyab-muted">Budget Utilization</span>
+              <span id="finUtilPct" class="font-bold text-atyab-ink tabular-nums">0.0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#ECE3D3] overflow-hidden border border-[#E0D4BE]">
+              <div id="finUtilBar" class="h-full rounded-full bg-gradient-to-r from-[#8B1E1E] to-[#C8961E] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="text-[10px] text-atyab-muted mt-1">
+              (Spent + Committed + Expected) / Budget (capped at 100%)
+            </div>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-[#ECE3D3] overflow-hidden border border-[#E0D4BE]">
-            <div id="finUtilBar" class="h-full rounded-full bg-gradient-to-r from-[#8B1E1E] to-[#C8961E] transition-all duration-300" style="width: 0%;"></div>
-          </div>
-          <div class="text-[10px] text-atyab-muted mt-1">
-            (Spent + Committed + Expected) / Budget (capped at 100%)
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="font-bold uppercase tracking-[0.1em] text-atyab-muted">Avg Ongoing Phase Progress</span>
+              <span id="finProgPct" class="font-bold text-[#1E7E53] tabular-nums">0.0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#ECE3D3] overflow-hidden border border-[#E0D4BE]">
+              <div id="finProgBar" class="h-full rounded-full bg-gradient-to-r from-[#1D6396] to-[#1E7E53] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="text-[10px] text-atyab-muted mt-1">
+              5-Phase Weights: Init 10% &bull; Plan 20% &bull; Exec 45% &bull; Monit 15% &bull; Close 10%
+            </div>
           </div>
         </div>
       </div>
@@ -370,7 +352,6 @@
     <!-- ==================== 5. 3-COLUMN CHARTS ROW ==================== -->
     <section aria-label="Portfolio Visuals" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
-      <!-- Chart 1: Projects by Division (Horizontal Bar) -->
       <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
         <div class="mb-2">
           <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E] leading-snug">Projects by Division</h2>
@@ -381,7 +362,6 @@
         </div>
       </div>
 
-      <!-- Chart 2: Status Distribution (Doughnut) -->
       <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
         <div class="mb-2">
           <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E] leading-snug">Status Distribution</h2>
@@ -390,12 +370,9 @@
         <div class="relative flex-1 min-h-[215px] flex items-center justify-center">
           <canvas id="statusDonutChart"></canvas>
         </div>
-        <div id="statusLegend" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pt-2 mt-1 border-t border-atyab-border/60 text-[11px]">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="statusLegend" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pt-2 mt-1 border-t border-atyab-border/60 text-[11px]"></div>
       </div>
 
-      <!-- Chart 3: Budget by Division (Vertical Bar + Toggle) -->
       <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
         <div class="flex items-start justify-between gap-2 mb-2">
           <div>
@@ -440,9 +417,7 @@
               <th class="py-2 px-3 text-right">Actual Spent (OMR)</th>
             </tr>
           </thead>
-          <tbody id="budgetScaleBody" class="divide-y divide-atyab-border/60 tabular-nums">
-            <!-- Populated dynamically -->
-          </tbody>
+          <tbody id="budgetScaleBody" class="divide-y divide-atyab-border/60 tabular-nums"></tbody>
         </table>
       </div>
     </section>
@@ -452,7 +427,7 @@
       <div class="px-4 py-3 border-b border-atyab-border bg-[#FBF8F3] flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="font-serif text-[17px] font-bold text-[#8B1E1E]">Project Register</h2>
-          <p class="text-[11px] text-atyab-muted">Click any column header to sort &bull; Click any project row for Present Action, Next Action, Remarks &amp; financials &bull; Click any division badge for All Years vs 2020–2025 vs 2026 summary</p>
+          <p class="text-[11px] text-atyab-muted">Click any column header to sort &bull; Click any project row for 5-phase Progress breakdown, Present Action, Next Action &amp; Remarks &bull; Click any division badge for All Years vs 2020–2025 vs 2026 summary</p>
         </div>
         <span id="registerCountPill" class="px-2.5 py-1 rounded-md bg-[#F4ECE0] border border-[#E5D8C5] text-[11px] font-semibold text-atyab-ink tabular-nums">
           0 projects
@@ -460,7 +435,7 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[1040px]">
+        <table class="w-full text-left border-collapse min-w-[1140px]">
           <thead>
             <tr class="bg-atyab-cream/80 border-b border-atyab-border text-[10px] font-bold uppercase tracking-wider text-atyab-muted select-none">
               <th data-sort="code" class="sortable-th py-2.5 px-3.5 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Code <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
@@ -469,6 +444,7 @@
               <th data-sort="owner" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Owner <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
               <th data-sort="leader" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Leader <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
               <th data-sort="status" class="sortable-th py-2.5 px-3 cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Status <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
+              <th data-sort="progress" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Progress <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
               <th data-sort="budget" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Budget (OMR) <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
               <th data-sort="spent" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Spent (OMR) <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
               <th data-sort="balance" class="sortable-th py-2.5 px-3 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Balance (OMR) <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
@@ -476,9 +452,7 @@
               <th data-sort="planFinish" class="sortable-th py-2.5 px-3.5 text-right cursor-pointer hover:text-atyab-crimson whitespace-nowrap">Plan Finish <span class="sort-ind ml-0.5 opacity-40">↕</span></th>
             </tr>
           </thead>
-          <tbody id="projectTableBody" class="divide-y divide-atyab-border/60 text-xs sm:text-[13px]">
-            <!-- Populated dynamically -->
-          </tbody>
+          <tbody id="projectTableBody" class="divide-y divide-atyab-border/60 text-xs sm:text-[13px]"></tbody>
         </table>
       </div>
     </section>
@@ -532,18 +506,24 @@
 
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    // Register Chart.js DataLabels plugin
     Chart.register(ChartDataLabels);
 
-    // Live Published Google Sheet CSV Endpoints (Sheet1)
-    const GOOGLE_SHEET_CSV_URLS = [
-      'https://docs.google.com/spreadsheets/d/e/2PACX-1vTUicF2vr-NL2_k3Yg0LA_t0UmKHXh-TxpHL4bU4HmPpUmuK8m6SX27w2duKbQWzg/pub?output=csv',
-      'https://docs.google.com/spreadsheets/d/e/2PACX-1vTUicF2vr-NL2_k3Yg0LA_t0UmKHXh-TxpHL4bU4HmPpUmuK8m6SX27w2duKbQWzg/pub?gid=903825658&single=true&output=csv'
+    const PUB_BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTUicF2vr-NL2_k3Yg0LA_t0UmKHXh-TxpHL4bU4HmPpUmuK8m6SX27w2duKbQWzg';
+    const LIVE_SOURCES = [
+      { type: 'csv',  url: `${PUB_BASE}/pub?output=csv` },
+      { type: 'csv',  url: `${PUB_BASE}/pub?gid=903825658&single=true&output=csv` },
+      { type: 'html', url: `${PUB_BASE}/pubhtml` }
     ];
 
-    // =========================================================================
-    // 1. EMBEDDED SHEET1 SNAPSHOT (78 PROJECTS)
-    // =========================================================================
+    // 5-Phase CAPEX Progress Weights (Total = 100%)
+    const PHASE_CONFIG = [
+      { key: 'initiating', label: 'Initiating',  colIdx: 11, weight: 10 },
+      { key: 'planning',   label: 'Planning',    colIdx: 12, weight: 20 },
+      { key: 'executing',  label: 'Executing',   colIdx: 13, weight: 45 },
+      { key: 'monitoring', label: 'Monit & Cont',colIdx: 14, weight: 15 },
+      { key: 'closing',    label: 'Closing',     colIdx: 15, weight: 10 }
+    ];
+
     const SNAPSHOT_CSV_DATA = `Projects Info. ,,,,,,,,,Initiating,,,,,,,,,,,,,Cost controling ,,,,,,,,,,,,,PMO / End user,
 Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project Leader ,Machine delivery,Plan start,Actual Start,Initiating,Planning,Executing,Monit & Cont,Closing ,Status,Present action ,Next action ,Plan Finish,Actual Finish,Final Status,Budget,Actual Spent,Committed ,2025-Expected to come ,2026-Expected to come ,Balance ,,Remarks,,,PHASING( which quarter will be completed),PO#,PR #REF ONLY,,
 ,,Flour Division CAPEX 2020-2025,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -637,9 +617,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
 4,PRJ0325,Automated Truck-Bag Loading System ,15-Jan-26,,,Adil ,Mohamed ,1-Feb-26,,,,,,,,,Shippment ETA- End of Dec,Installation & commissioning (Dec),,,Ongoing," 15,000 ",,,,,"15,000",,,,,,,,,
 6,PRJ0326,Implement a Smart Home System,15-Jan-26,,,Adil ,Mohamed ,1-Jan-26,,,,,,,,,Completion report,-,,,Completed," 2,000 ","1,395","1,395 ",0 ,0 ,605,,,,,,PO-8054,,,`;
 
-    // =========================================================================
-    // 2. COLOR PALETTES & METADATA
-    // =========================================================================
     const DIVISION_COLORS = {
       'Admin': '#8B1E1E',
       'Compliance': '#D4A017',
@@ -675,9 +652,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       { id: 'o1m',      label: 'Over 1M',    min: 1000000, max: Infinity }
     ];
 
-    // =========================================================================
-    // 3. RFC-4180 CSV PARSER & DATA EXTRACTION
-    // =========================================================================
     function parseCSV(text) {
       const rows = [];
       let row = [];
@@ -726,6 +700,22 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       return rows;
     }
 
+    function parsePubHtmlToRows(htmlText) {
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const table = doc.querySelector('table.waffle') || doc.querySelector('table');
+      if (!table) return [];
+      const rows = [];
+      table.querySelectorAll('tr').forEach(tr => {
+        const cells = Array.from(tr.querySelectorAll('td')).map(td => {
+          const val = td.textContent.trim();
+          const bg = (td.style && td.style.backgroundColor) ? td.style.backgroundColor : '';
+          return bg && !val ? `${val}__BG:${bg}` : val;
+        });
+        if (cells.length) rows.push(cells);
+      });
+      return rows;
+    }
+
     function extractDivision(heading) {
       const lower = heading.toLowerCase();
       for (const div of KNOWN_DIVISIONS) {
@@ -742,50 +732,185 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
 
     function parseMoney(val) {
       if (val === undefined || val === null) return 0;
-      const cleaned = String(val).trim().replace(/,/g, '').replace(/\s+/g, '');
+      const cleaned = String(val).replace(/__BG:.*$/, '').trim().replace(/,/g, '').replace(/\s+/g, '');
       if (!cleaned) return 0;
       if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return 0;
       const num = Number(cleaned);
       return Number.isFinite(num) ? num : 0;
     }
 
+    // Fixed: checks Final Status (Col V) AND Status (Col Q) consistently across ALL years
+    // Never falsely turns Ongoing / active 2020-2025 rows into "Not Started"
     function normalizeStatus(yearGroup, rawStatusQ, finalStatus) {
       const fs = (finalStatus || '').trim().toLowerCase();
-      const sq = (rawStatusQ || '').trim().toUpperCase();
+      const sq = (rawStatusQ || '').trim().toLowerCase();
 
-      if (fs === 'completed') return 'Completed';
-
-      if (yearGroup === '2026') {
-        if (fs === 'ongoing') return 'In Progress';
-        if (fs.includes('hold')) return 'On Hold';
-        if (fs.startsWith('cancel')) return 'Cancelled';
-        return 'Not Started';
-      } else {
-        if (sq === 'IP') return 'In Progress';
-        if (sq === 'CO') return 'Completed';
-        if (sq === 'HOL') return 'On Hold';
-        return 'Not Started';
+      // 1. Check Final Status (Col V) first across all years
+      if (fs.includes('complete') || fs === 'done' || fs === 'closed') return 'Completed';
+      if (fs.includes('cancel')) return 'Cancelled';
+      if (fs.includes('hold') || fs.includes('pause')) return 'On Hold';
+      if (fs.includes('not started')) return 'Not Started';
+      if (fs.includes('ongoing') || fs.includes('progress') || fs === 'ip' || fs === 'active' || fs === 'open') {
+        return 'In Progress';
       }
+
+      // 2. Fallback to Status (Col Q) if Final Status is blank/other
+      if (sq === 'co' || sq.includes('complete') || sq === 'done' || sq === 'closed') return 'Completed';
+      if (sq.startsWith('cancel')) return 'Cancelled';
+      if (sq === 'hol' || sq.includes('hold') || sq.includes('pause')) return 'On Hold';
+      if (sq.includes('not started')) return 'Not Started';
+      if (sq === 'ip' || sq.includes('ongoing') || sq.includes('progress') || sq === 'wip') return 'In Progress';
+
+      // 3. Default remaining active project rows to In Progress (matches original portfolio)
+      return 'In Progress';
     }
 
-    function parseProjectsFromCSV(csvText) {
-      const rows = parseCSV(csvText);
+    function parsePhaseCellScore(rawCell) {
+      const s = String(rawCell || '').trim();
+      if (!s) return null;
+
+      if (s.includes('__BG:')) {
+        const bg = s.split('__BG:')[1].toLowerCase();
+        const m = bg.match(/rgb\(\s*(\d+),\s*(\d+),\s*(\d+)/);
+        if (m) {
+          const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+          if (r > 235 && g > 235 && b > 235) return 0;
+          if (r >= 200 && g >= 140 && b <= 130 && r >= g - 15) return 0.5;
+          if (g > r && g >= b) return 1;
+        }
+        return 0;
+      }
+
+      const low = s.toLowerCase();
+      if (low === '1' || low === '100%' || low === 'g' || low === 'green' || low === 'done' || low === 'completed' || low === '✓') return 1;
+      if (low === '0.5' || low === '50%' || low === 'y' || low === 'yellow' || low === 'ongoing' || low === 'ip') return 0.5;
+      if (low === '0' || low === '0%' || low === '-') return 0;
+      const num = parseFloat(low.replace('%', ''));
+      if (Number.isFinite(num)) {
+        return num > 1 ? Math.max(0, Math.min(1, num / 100)) : Math.max(0, Math.min(1, num));
+      }
+      return null;
+    }
+
+    function computeProjectProgress(row, status, presentAction, nextAction, budget, spent, committed, explicitProgColIdx) {
+      if (explicitProgColIdx !== -1 && row[explicitProgColIdx] !== undefined) {
+        const rawP = String(row[explicitProgColIdx]).trim().replace('%', '');
+        if (rawP !== '' && !isNaN(Number(rawP))) {
+          const val = Number(rawP);
+          const pct = Math.max(0, Math.min(100, val <= 1 && !String(row[explicitProgColIdx]).includes('%') ? val * 100 : val));
+          const phases = PHASE_CONFIG.map(ph => ({
+            ...ph,
+            score: pct === 100 ? 1 : (parsePhaseCellScore(row[ph.colIdx]) ?? 0),
+            earned: pct === 100 ? ph.weight : 0
+          }));
+          return { progress: Math.round(pct * 10) / 10, source: 'Sheet Progress %', phases };
+        }
+      }
+
+      if (status === 'Completed') {
+        const phases = PHASE_CONFIG.map(ph => ({ ...ph, score: 1, earned: ph.weight }));
+        return { progress: 100, source: 'Completed', phases };
+      }
+
+      const parsedScores = PHASE_CONFIG.map(ph => parsePhaseCellScore(row[ph.colIdx]));
+      const hasExplicitBoxes = parsedScores.some(v => v !== null);
+      if (hasExplicitBoxes) {
+        let total = 0;
+        const phases = PHASE_CONFIG.map((ph, idx) => {
+          const sc = parsedScores[idx] ?? 0;
+          const earned = sc * ph.weight;
+          total += earned;
+          return { ...ph, score: sc, earned };
+        });
+        return { progress: Math.round(total * 10) / 10, source: 'Phase Squares (L–P)', phases };
+      }
+
+      if (status === 'Cancelled' || status === 'Not Started') {
+        const phases = PHASE_CONFIG.map(ph => ({ ...ph, score: 0, earned: 0 }));
+        return { progress: 0, source: status, phases };
+      }
+
+      const txt = `${presentAction} ${nextAction}`.toLowerCase();
+      let execScore = 0.25;
+      let monitScore = 0;
+      let closeScore = 0;
+
+      if (/(capitaliz|closing|completion form|completion report|snaglist|handed over)/.test(txt)) {
+        execScore = 1.0;
+        monitScore = 0.8;
+        closeScore = 0.5;
+      } else if (/(commissioning|site inspection|testing|trial)/.test(txt)) {
+        execScore = 0.85;
+        monitScore = 0.5;
+      } else if (/(installation|steel fabrication|civ works|civil works|commenced)/.test(txt)) {
+        execScore = 0.65;
+        monitScore = 0.25;
+      } else if (/(machine received|received@yard|eta|shippment|shipment|ordered)/.test(txt)) {
+        execScore = 0.55;
+      } else if (/(po issue|finalize po|award|loi issued|contract|negotiation)/.test(txt)) {
+        execScore = 0.35;
+      } else if (/(commercial evaluation|technical evaluation|te completed|proposals|tender)/.test(txt)) {
+        execScore = 0.15;
+      } else {
+        execScore = 0.1;
+      }
+
+      if (budget > 0 && (spent > 0 || committed > 0)) {
+        const finRatio = Math.min(1, (spent * 1.0 + committed * 0.7) / budget);
+        execScore = Math.max(execScore, Math.min(0.95, finRatio));
+      }
+
+      const scores = [1, 1, execScore, monitScore, closeScore];
+      let total = 0;
+      const phases = PHASE_CONFIG.map((ph, idx) => {
+        const sc = scores[idx];
+        const earned = sc * ph.weight;
+        total += earned;
+        return { ...ph, score: sc, earned };
+      });
+
+      return {
+        progress: Math.min(95, Math.round(total * 10) / 10),
+        source: 'Milestone & Spend Model',
+        phases
+      };
+    }
+
+    function extractProjectsFromRows(rows) {
       const projects = [];
       let currentDivision = 'Unspecified';
       let currentYearGroup = '2020-2025';
       let currentHeading = '';
 
-      // Headers on row 2 (index 1); data starts on row 3 (index 2)
-      for (let i = 2; i < rows.length; i++) {
+      let headerIdx = 1;
+      for (let h = 0; h < Math.min(6, rows.length); h++) {
+        if ((rows[h][2] || '').replace(/__BG:.*$/, '').trim().toLowerCase() === 'project name') {
+          headerIdx = h;
+          break;
+        }
+      }
+
+      let explicitProgColIdx = -1;
+      const hdrRow = rows[headerIdx] || [];
+      for (let c = 0; c < hdrRow.length; c++) {
+        const hTxt = (hdrRow[c] || '').replace(/__BG:.*$/, '').trim().toLowerCase();
+        if (hTxt === 'progress' || hTxt === 'progress %' || hTxt === 'ongoing progress' || hTxt === 'ongoing %') {
+          explicitProgColIdx = c;
+          break;
+        }
+      }
+
+      const cleanCell = val => String(val || '').replace(/__BG:.*$/, '').trim();
+
+      for (let i = headerIdx + 1; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.length === 0) continue;
 
-        const unitRaw = (r[0] || '').trim();
-        const codeRaw = (r[1] || '').trim();
-        const nameRaw = (r[2] || '').trim();
+        const unitRaw = cleanCell(r[0]);
+        const codeRaw = cleanCell(r[1]);
+        const nameRaw = cleanCell(r[2]);
         const isNumericUnit = unitRaw !== '' && /^\d+(\.\d+)?$/.test(unitRaw);
 
-        // Division heading row: text in col C, no code in col B, no numeric Unit in col A
         if (nameRaw && !codeRaw && !isNumericUnit) {
           currentHeading = nameRaw;
           currentDivision = extractDivision(nameRaw);
@@ -793,11 +918,13 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
           continue;
         }
 
-        // Project row: text in col C AND (code in col B OR numeric Unit in col A)
         if (nameRaw && (codeRaw || isNumericUnit)) {
-          const rawStatusQ = (r[16] || '').trim();
-          const finalStatus = (r[21] || '').trim();
+          const rawStatusQ = cleanCell(r[16]);
+          const finalStatus = cleanCell(r[21]);
           const status = normalizeStatus(currentYearGroup, rawStatusQ, finalStatus);
+
+          const presentAction = cleanCell(r[17]);
+          const nextAction = cleanCell(r[18]);
 
           const budget = parseMoney(r[22]);
           const spent = parseMoney(r[23]);
@@ -811,6 +938,10 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             ? Math.max(0, Math.min(100, ((spent + committed + expected) / budget) * 100))
             : 0;
 
+          const progInfo = computeProjectProgress(
+            r, status, presentAction, nextAction, budget, spent, committed, explicitProgColIdx
+          );
+
           projects.push({
             id: projects.length + 1,
             unit: unitRaw,
@@ -819,21 +950,24 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             division: currentDivision,
             yearGroup: currentYearGroup,
             heading: currentHeading,
-            capexYear: (r[3] || '').trim() || '—',
-            assetClass: (r[4] || '').trim() || 'Unspecified',
-            projectClass: (r[5] || '').trim() || '—',
-            owner: (r[6] || '').trim() || 'Unspecified',
-            leader: (r[7] || '').trim() || 'Unspecified',
-            machineDelivery: (r[8] || '').trim() || '—',
-            planStart: (r[9] || '').trim() || '—',
-            actualStart: (r[10] || '').trim() || '—',
+            capexYear: cleanCell(r[3]) || '—',
+            assetClass: cleanCell(r[4]) || 'Unspecified',
+            projectClass: cleanCell(r[5]) || '—',
+            owner: cleanCell(r[6]) || 'Unspecified',
+            leader: cleanCell(r[7]) || 'Unspecified',
+            machineDelivery: cleanCell(r[8]) || '—',
+            planStart: cleanCell(r[9]) || '—',
+            actualStart: cleanCell(r[10]) || '—',
             rawStatusQ: rawStatusQ || '—',
-            presentAction: (r[17] || '').trim(),
-            nextAction: (r[18] || '').trim(),
-            planFinish: (r[19] || '').trim() || '—',
-            actualFinish: (r[20] || '').trim() || '—',
+            presentAction,
+            nextAction,
+            planFinish: cleanCell(r[19]) || '—',
+            actualFinish: cleanCell(r[20]) || '—',
             finalStatus: finalStatus || 'Unspecified',
             status,
+            progress: progInfo.progress,
+            progressSource: progInfo.source,
+            phases: progInfo.phases,
             budget,
             spent,
             committed,
@@ -842,19 +976,16 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             expected,
             balance,
             utilization,
-            remarks: (r[29] || '').trim(),
-            phasing: (r[32] || '').trim() || '—',
-            poNumber: (r[33] || '').trim() || '—',
-            prNumber: (r[34] || '').trim() || '—'
+            remarks: cleanCell(r[29]),
+            phasing: cleanCell(r[32]) || '—',
+            poNumber: cleanCell(r[33]) || '—',
+            prNumber: cleanCell(r[34]) || '—'
           });
         }
       }
       return projects;
     }
 
-    // =========================================================================
-    // 4. FORMATTERS & HELPERS
-    // =========================================================================
     function formatOMRShort(val, includePrefix = false) {
       const sign = val < 0 ? '-' : '';
       const abs = Math.abs(val);
@@ -898,7 +1029,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       toast.textContent = message;
       toast.classList.remove('hidden');
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3500);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 5500);
     }
 
     function statusBadgeHtml(status) {
@@ -908,13 +1039,10 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       </span>`;
     }
 
-    // =========================================================================
-    // 5. APPLICATION STATE
-    // =========================================================================
     const state = {
       allProjects: [],
       presentDivisions: [],
-      budgetChartMode: 'total', // 'total' | 'vsSpent'
+      budgetChartMode: 'total',
       filters: {
         division: 'ALL',
         yearGroup: 'ALL',
@@ -928,27 +1056,12 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         search: '',
         activeBandId: null
       },
-      sort: {
-        key: 'budget',
-        dir: 'desc'
-      },
-      charts: {
-        projectsByDivision: null,
-        statusDonut: null,
-        budgetByDivision: null
-      }
+      sort: { key: 'budget', dir: 'desc' },
+      charts: { projectsByDivision: null, statusDonut: null, budgetByDivision: null }
     };
 
-    // =========================================================================
-    // 6. DATA LOADING (LIVE GOOGLE SHEET + SNAPSHOT FALLBACK + CSV UPLOAD)
-    // =========================================================================
-    function loadDataset(csvText, sourceMode) {
-      const parsed = parseProjectsFromCSV(csvText);
-      if (!parsed.length) {
-        showToast('Could not find valid project rows in the CSV file.');
-        return false;
-      }
-
+    function applyParsedProjects(parsed, sourceMode, fileLabel = '') {
+      if (!parsed.length) return false;
       state.allProjects = parsed;
       const foundDivs = [...new Set(parsed.map(p => p.division))];
       state.presentDivisions = [
@@ -958,8 +1071,15 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
 
       populateFilterDropdowns();
       updateSyncBadge(sourceMode);
-      document.getElementById('lastRefreshedText').textContent =
-        `Last refreshed: ${formatTimestamp(new Date())}`;
+
+      const tsEl = document.getElementById('lastRefreshedText');
+      if (sourceMode === 'live') {
+        tsEl.textContent = `Live synced: ${formatTimestamp(new Date())}`;
+      } else if (sourceMode === 'upload') {
+        tsEl.textContent = `Uploaded CSV${fileLabel ? ` (${fileLabel})` : ''}: ${formatTimestamp(new Date())}`;
+      } else {
+        tsEl.textContent = `Embedded snapshot (live sync blocked by Atyab Workspace)`;
+      }
 
       renderAll();
       return true;
@@ -973,60 +1093,72 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         label.textContent = 'LIVE SYNCED · CLICK TO REFRESH';
       } else if (mode === 'upload') {
         dot.className = 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
-        label.textContent = 'UPLOADED CSV · CLICK FOR LIVE';
+        label.textContent = 'UPLOADED CSV · DO NOT REFRESH';
       } else if (mode === 'loading') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0';
         label.textContent = 'SYNCING SHEET...';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-[#F59E0B] shrink-0';
-        label.textContent = 'SNAPSHOT · CLICK TO RETRY';
+        label.textContent = 'SNAPSHOT · UPLOAD CSV TO UPDATE';
       }
     }
 
     async function fetchLiveGoogleSheet(isManualClick = false) {
       updateSyncBadge('loading');
-      for (const baseUrl of GOOGLE_SHEET_CSV_URLS) {
+      let blockedByLogin = false;
+
+      for (const src of LIVE_SOURCES) {
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 8000);
-          const sep = baseUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${baseUrl}${sep}_t=${Date.now()}`, {
-            signal: controller.signal
-          });
+          const timeoutId = setTimeout(() => controller.abort(), 9000);
+          const res = await fetch(src.url, { signal: controller.signal });
           clearTimeout(timeoutId);
 
           if (!res.ok) continue;
           const text = await res.text();
-          if (text.trim().startsWith('<!DOCTYPE') || text.includes('<html')) {
+
+          if (text.includes('accounts.google.com') || text.includes('ServiceLogin')) {
+            blockedByLogin = true;
             continue;
           }
-          const ok = loadDataset(text, 'live');
-          if (ok) {
+
+          let rows = [];
+          if (src.type === 'csv') {
+            if (text.trim().startsWith('<!DOCTYPE') || text.includes('<html')) continue;
+            rows = parseCSV(text);
+          } else {
+            rows = parsePubHtmlToRows(text);
+          }
+
+          const parsed = extractProjectsFromRows(rows);
+          if (applyParsedProjects(parsed, 'live')) {
             if (isManualClick) {
               showToast(`Live Google Sheet synced (${state.allProjects.length} projects).`);
             }
             return;
           }
         } catch (_err) {
-          // Try next URL candidate
+          blockedByLogin = true;
         }
       }
 
       if (!state.allProjects.length) {
-        loadDataset(SNAPSHOT_CSV_DATA, 'snapshot');
+        applyParsedProjects(extractProjectsFromRows(parseCSV(SNAPSHOT_CSV_DATA)), 'snapshot');
       } else {
         updateSyncBadge('snapshot');
         document.getElementById('lastRefreshedText').textContent =
-          `Last refreshed: ${formatTimestamp(new Date())}`;
+          'Live sync blocked by Atyab Workspace · Upload CSV to update';
       }
+
       if (isManualClick) {
-        showToast('Live sync blocked. Check Publish to Web CSV setting or upload CSV.');
+        showToast(
+          blockedByLogin
+            ? 'Google blocked external access (restricted to Atyab Group SAOG). Use Upload CSV in the top-right bar.'
+            : 'Could not read live sheet. Use Upload CSV in the top-right bar.'
+        );
       }
     }
 
-    // =========================================================================
-    // 7. FILTERING & SORTING
-    // =========================================================================
     function populateFilterDropdowns() {
       const fill = (id, values, allText) => {
         const el = document.getElementById(id);
@@ -1080,7 +1212,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
     function sortProjects(list) {
       const { key, dir } = state.sort;
       const mult = dir === 'asc' ? 1 : -1;
-      const numeric = new Set(['budget', 'spent', 'balance', 'utilization']);
+      const numeric = new Set(['budget', 'spent', 'balance', 'utilization', 'progress']);
       return [...list].sort((a, b) => {
         if (numeric.has(key)) return (a[key] - b[key]) * mult;
         const av = String(a[key] || '').toLowerCase();
@@ -1089,22 +1221,16 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       });
     }
 
-    // =========================================================================
-    // 8. RENDER HEADER, KPI CARDS & MIDDLE FINANCIAL BANNER
-    // =========================================================================
     function renderKPIsAndBanner(projects) {
       const totalAll = state.allProjects.length;
       const budgetAll = state.allProjects.reduce((s, p) => s + p.budget, 0);
 
-      // Header pills reflect total portfolio
       document.getElementById('headerTotalProjects').textContent = formatNum(totalAll);
       document.getElementById('headerTotalBudget').textContent = formatOMRShort(budgetAll, true);
 
-      // Filter count badge
       document.getElementById('showingCount').textContent = formatNum(projects.length);
       document.getElementById('totalCount').textContent = formatNum(totalAll);
 
-      // Filtered metrics
       const count = projects.length;
       const inProgress = projects.filter(p => p.status === 'In Progress').length;
       const completed = projects.filter(p => p.status === 'Completed').length;
@@ -1120,10 +1246,13 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       const utilization = totalBudget > 0
         ? Math.max(0, Math.min(100, ((totalSpent + totalCommitted + totalExpected) / totalBudget) * 100))
         : 0;
+      const avgProgress = count > 0
+        ? projects.reduce((s, p) => s + p.progress, 0) / count
+        : 0;
+
       const spentPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
       const sharePct = n => count > 0 ? Math.round((n / count) * 100) : 0;
 
-      // Row 1 KPI Cards
       document.getElementById('kpiTotalProjects').textContent = formatNum(count);
       document.getElementById('kpiTotalProjectsSub').textContent =
         state.filters.division === 'ALL'
@@ -1143,7 +1272,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       document.getElementById('kpiTotalBudgetSub').textContent =
         `${spentPct}% spent (${formatOMRShort(totalSpent, false)})`;
 
-      // Middle Financial Banner
       document.getElementById('finBudget').textContent = formatOMRShort(totalBudget, true);
       document.getElementById('finSpent').textContent = formatOMRShort(totalSpent, true);
       document.getElementById('finCommitted').textContent = formatOMRShort(totalCommitted, true);
@@ -1154,11 +1282,11 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
 
       document.getElementById('finUtilPct').textContent = `${utilization.toFixed(1)}%`;
       document.getElementById('finUtilBar').style.width = `${utilization.toFixed(1)}%`;
+
+      document.getElementById('finProgPct').textContent = `${avgProgress.toFixed(1)}%`;
+      document.getElementById('finProgBar').style.width = `${avgProgress.toFixed(1)}%`;
     }
 
-    // =========================================================================
-    // 9. RENDER 3-COLUMN CHARTS
-    // =========================================================================
     function renderCharts(projects) {
       const divisions = state.presentDivisions;
       const divColors = divisions.map(d => DIVISION_COLORS[d] || '#8B1E1E');
@@ -1166,7 +1294,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       const budgetByDiv = divisions.map(d => projects.filter(p => p.division === d).reduce((s, p) => s + p.budget, 0));
       const spentByDiv = divisions.map(d => projects.filter(p => p.division === d).reduce((s, p) => s + p.spent, 0));
 
-      // --- CHART 1: Projects by Division (Horizontal Bar) ---
       if (state.charts.projectsByDivision) state.charts.projectsByDivision.destroy();
       const maxCount = Math.max(5, ...countsByDiv);
       state.charts.projectsByDivision = new Chart(
@@ -1187,12 +1314,8 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             responsive: true,
             maintainAspectRatio: false,
             layout: { padding: { right: 28 } },
-            onClick: (_evt, els) => {
-              if (els.length) openDivisionModal(divisions[els[0].index]);
-            },
-            onHover: (evt, els) => {
-              evt.native.target.style.cursor = els.length ? 'pointer' : 'default';
-            },
+            onClick: (_evt, els) => { if (els.length) openDivisionModal(divisions[els[0].index]); },
+            onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
             plugins: {
               legend: { display: false },
               tooltip: {
@@ -1224,7 +1347,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         }
       );
 
-      // --- CHART 2: Status Distribution (Doughnut) ---
       const statusOrder = ['In Progress', 'Completed', 'On Hold', 'Not Started', 'Cancelled'];
       const statusCounts = statusOrder.map(st => projects.filter(p => p.status === st).length);
       const statusColors = statusOrder.map(st => STATUS_COLORS[st]);
@@ -1248,12 +1370,8 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             responsive: true,
             maintainAspectRatio: false,
             cutout: '55%',
-            onClick: (_evt, els) => {
-              if (els.length) toggleStatusFilter(statusOrder[els[0].index]);
-            },
-            onHover: (evt, els) => {
-              evt.native.target.style.cursor = els.length ? 'pointer' : 'default';
-            },
+            onClick: (_evt, els) => { if (els.length) toggleStatusFilter(statusOrder[els[0].index]); },
+            onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
             plugins: {
               legend: { display: false },
               tooltip: {
@@ -1276,7 +1394,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         }
       );
 
-      // Compact Bottom Legend
       const legendEl = document.getElementById('statusLegend');
       legendEl.innerHTML = statusOrder.map((st, idx) => {
         const active = state.filters.status === st;
@@ -1296,36 +1413,17 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         `;
       }).join('');
 
-      // --- CHART 3: Budget by Division (Vertical Bar / Toggleable Budget vs Spent) ---
       if (state.charts.budgetByDivision) state.charts.budgetByDivision.destroy();
       const isVsMode = state.budgetChartMode === 'vsSpent';
       const maxBudget = Math.max(100000, ...budgetByDiv, ...spentByDiv);
 
       const datasets = isVsMode
         ? [
-            {
-              label: 'Total Budget',
-              data: budgetByDiv,
-              backgroundColor: '#8B1E1E',
-              borderRadius: 4,
-              maxBarThickness: 18
-            },
-            {
-              label: 'Actual Spent',
-              data: spentByDiv,
-              backgroundColor: '#B8860B',
-              borderRadius: 4,
-              maxBarThickness: 18
-            }
+            { label: 'Total Budget', data: budgetByDiv, backgroundColor: '#8B1E1E', borderRadius: 4, maxBarThickness: 18 },
+            { label: 'Actual Spent', data: spentByDiv, backgroundColor: '#B8860B', borderRadius: 4, maxBarThickness: 18 }
           ]
         : [
-            {
-              label: 'Total Budget',
-              data: budgetByDiv,
-              backgroundColor: divColors,
-              borderRadius: 4,
-              maxBarThickness: 28
-            }
+            { label: 'Total Budget', data: budgetByDiv, backgroundColor: divColors, borderRadius: 4, maxBarThickness: 28 }
           ];
 
       state.charts.budgetByDivision = new Chart(
@@ -1337,12 +1435,8 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             responsive: true,
             maintainAspectRatio: false,
             layout: { padding: { top: 20 } },
-            onClick: (_evt, els) => {
-              if (els.length) openDivisionModal(divisions[els[0].index]);
-            },
-            onHover: (evt, els) => {
-              evt.native.target.style.cursor = els.length ? 'pointer' : 'default';
-            },
+            onClick: (_evt, els) => { if (els.length) openDivisionModal(divisions[els[0].index]); },
+            onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
             plugins: {
               legend: {
                 display: isVsMode,
@@ -1351,9 +1445,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
               },
               tooltip: {
                 backgroundColor: '#2A1E1E',
-                callbacks: {
-                  label: ctx => ` ${ctx.dataset.label}: ${formatOMRFull(ctx.raw)}`
-                }
+                callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatOMRFull(ctx.raw)}` }
               },
               datalabels: {
                 display: !isVsMode,
@@ -1368,12 +1460,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             scales: {
               x: {
                 grid: { display: false },
-                ticks: {
-                  color: '#5C4F4A',
-                  font: { size: 10, weight: '500' },
-                  maxRotation: 42,
-                  minRotation: 35
-                }
+                ticks: { color: '#5C4F4A', font: { size: 10, weight: '500' }, maxRotation: 42, minRotation: 35 }
               },
               y: {
                 beginAtZero: true,
@@ -1402,9 +1489,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       renderAll();
     }
 
-    // =========================================================================
-    // 10. BUDGET SCALE TABLE
-    // =========================================================================
     function renderBudgetScale(projects) {
       const tbody = document.getElementById('budgetScaleBody');
       const total = projects.length;
@@ -1464,9 +1548,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       renderAll();
     }
 
-    // =========================================================================
-    // 11. SORTABLE PROJECT REGISTER
-    // =========================================================================
     function renderProjectRegister(projects) {
       const sorted = sortProjects(projects);
       const tbody = document.getElementById('projectTableBody');
@@ -1489,7 +1570,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       if (!sorted.length) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="py-10 text-center text-atyab-muted">
+            <td colspan="12" class="py-10 text-center text-atyab-muted">
               No projects match the current filter criteria.
             </td>
           </tr>
@@ -1501,6 +1582,8 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         const divColor = DIVISION_COLORS[p.division] || '#8B1E1E';
         const negBal = p.balance < 0;
         const utilPct = p.utilization.toFixed(1);
+        const progPct = p.progress.toFixed(0);
+        const progColor = p.progress >= 100 ? 'bg-[#1E7E53]' : p.progress >= 50 ? 'bg-[#1D6396]' : 'bg-[#B8860B]';
         return `
           <tr onclick="openProjectModal(${p.id})" class="hover:bg-atyab-goldPale/40 transition-colors cursor-pointer group">
             <td class="py-2.5 px-3.5 font-mono text-xs font-semibold text-atyab-crimson whitespace-nowrap">${escapeHtml(p.code)}</td>
@@ -1523,12 +1606,20 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             <td class="py-2.5 px-3 text-atyab-ink whitespace-nowrap">${escapeHtml(p.owner)}</td>
             <td class="py-2.5 px-3 text-atyab-muted whitespace-nowrap">${escapeHtml(p.leader)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${statusBadgeHtml(p.status)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5 justify-end">
+                <div class="w-12 h-1.5 rounded-full bg-atyab-cream overflow-hidden border border-atyab-border">
+                  <div class="h-full rounded-full ${progColor}" style="width:${p.progress}%"></div>
+                </div>
+                <span class="text-[11px] font-bold tabular-nums w-9 text-right ${p.progress >= 100 ? 'text-[#1E7E53]' : 'text-atyab-ink'}">${progPct}%</span>
+              </div>
+            </td>
             <td class="py-2.5 px-3 text-right font-semibold tabular-nums text-atyab-ink whitespace-nowrap">${formatOMRFull(p.budget)}</td>
             <td class="py-2.5 px-3 text-right tabular-nums text-atyab-ink whitespace-nowrap">${formatOMRFull(p.spent)}</td>
             <td class="py-2.5 px-3 text-right font-semibold tabular-nums whitespace-nowrap ${negBal ? 'text-[#8B1E1E]' : 'text-[#1E7E53]'}">${formatOMRFull(p.balance)}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">
               <div class="inline-flex items-center gap-1.5 justify-end">
-                <div class="w-12 h-1.5 rounded-full bg-atyab-cream overflow-hidden border border-atyab-border">
+                <div class="w-11 h-1.5 rounded-full bg-atyab-cream overflow-hidden border border-atyab-border">
                   <div class="h-full rounded-full ${p.utilization >= 90 ? 'bg-[#8B1E1E]' : 'bg-[#B8860B]'}" style="width:${utilPct}%"></div>
                 </div>
                 <span class="text-[11px] font-semibold tabular-nums w-10 text-right">${utilPct}%</span>
@@ -1540,9 +1631,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       }).join('');
     }
 
-    // =========================================================================
-    // 12. PROJECT DETAILS MODAL
-    // =========================================================================
     function openProjectModal(id) {
       const p = state.allProjects.find(x => x.id === id);
       if (!p) return;
@@ -1552,7 +1640,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         <span class="px-2 py-0.5 rounded bg-white/15 border border-white/25 text-[11px] font-mono font-bold">${escapeHtml(p.code)}</span>
         <span class="px-2 py-0.5 rounded bg-atyab-gold text-white text-[11px] font-semibold">${escapeHtml(p.division)}</span>
         <span class="px-2 py-0.5 rounded bg-black/25 text-amber-100 text-[11px] font-semibold">${escapeHtml(p.yearGroup)}</span>
-        <span class="px-2 py-0.5 rounded bg-white text-atyab-ink text-[11px] font-bold">${escapeHtml(p.status)}</span>
+        <span class="px-2 py-0.5 rounded bg-white text-atyab-ink text-[11px] font-bold">${escapeHtml(p.status)} (${p.progress.toFixed(0)}%)</span>
         <span class="px-2 py-0.5 rounded bg-white/10 border border-white/20 text-white/90 text-[11px]">Final: ${escapeHtml(p.finalStatus)}</span>
       `;
 
@@ -1575,7 +1663,36 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         ['PO #', p.poNumber], ['PR #', p.prNumber]
       ];
 
+      const phaseCardsHtml = (p.phases || []).map(ph => {
+        const badgeCls = ph.score >= 0.99
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+          : ph.score > 0
+            ? 'bg-amber-50 border-amber-300 text-amber-800'
+            : 'bg-gray-50 border-gray-200 text-gray-500';
+        const stateText = ph.score >= 0.99 ? 'Completed' : ph.score > 0 ? 'Ongoing' : 'Pending';
+        return `
+          <div class="rounded-lg border p-2.5 text-center ${badgeCls}">
+            <div class="text-[10px] font-bold uppercase tracking-wider">${ph.label} (${ph.weight}%)</div>
+            <div class="text-sm font-extrabold tabular-nums mt-0.5">${ph.earned.toFixed(1)}%</div>
+            <div class="text-[10px] font-semibold mt-0.5">${stateText}</div>
+          </div>
+        `;
+      }).join('');
+
       document.getElementById('pmBody').innerHTML = `
+        <div class="bg-white rounded-xl border border-atyab-border p-3.5 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-atyab-muted">5-Phase Ongoing Progress</span>
+              <span class="ml-2 text-[10px] px-2 py-0.5 rounded bg-atyab-cream border border-atyab-border text-atyab-muted">${escapeHtml(p.progressSource)}</span>
+            </div>
+            <span class="text-sm font-extrabold text-[#1E7E53] tabular-nums">${p.progress.toFixed(1)}% Overall</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            ${phaseCardsHtml}
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
           ${finItems.map(([lbl, val, cls]) => `
             <div class="bg-white rounded-xl border border-atyab-border p-2.5 shadow-sm">
@@ -1624,9 +1741,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       modal.classList.remove('flex');
     }
 
-    // =========================================================================
-    // 13. DIVISION SUMMARY MODAL (ALL YEARS / 2020-2025 / 2026)
-    // =========================================================================
     let activeModalDivision = '';
 
     function summarizeSlice(list) {
@@ -1638,7 +1752,8 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       const spent = list.reduce((s, p) => s + p.spent, 0);
       const committed = list.reduce((s, p) => s + p.committed, 0);
       const balance = list.reduce((s, p) => s + p.balance, 0);
-      return { count, completed, inProgress, onHold, budget, spent, committed, balance };
+      const avgProg = count > 0 ? list.reduce((s, p) => s + p.progress, 0) / count : 0;
+      return { count, completed, inProgress, onHold, budget, spent, committed, balance, avgProg };
     }
 
     function openDivisionModal(div) {
@@ -1695,6 +1810,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
                 </div>
               </div>
               <div class="space-y-1.5 text-xs pt-2 border-t border-atyab-border/70 tabular-nums">
+                <div class="flex justify-between"><span class="text-atyab-muted">Avg Progress</span><strong class="text-[#1D6396]">${panel.data.avgProg.toFixed(1)}%</strong></div>
                 <div class="flex justify-between"><span class="text-atyab-muted">Budget</span><strong class="text-[#B8860B]">${formatOMRFull(panel.data.budget)}</strong></div>
                 <div class="flex justify-between"><span class="text-atyab-muted">Actual Spent</span><strong class="text-[#8B1E1E]">${formatOMRFull(panel.data.spent)}</strong></div>
                 <div class="flex justify-between"><span class="text-atyab-muted">Committed</span><strong class="text-atyab-ink">${formatOMRFull(panel.data.committed)}</strong></div>
@@ -1712,9 +1828,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       modal.classList.remove('flex');
     }
 
-    // =========================================================================
-    // 14. MASTER RENDER & EVENT WIRING
-    // =========================================================================
     function renderAll() {
       const filtered = getFilteredProjects();
       renderKPIsAndBanner(filtered);
@@ -1724,7 +1837,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
     }
 
     function bindEvents() {
-      // Dropdown filters
       const dropdownMap = [
         ['filterDivision', 'division'],
         ['filterYear', 'yearGroup'],
@@ -1741,7 +1853,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         });
       });
 
-      // Min/Max budget & Search
       document.getElementById('filterMinBudget').addEventListener('input', e => {
         state.filters.minBudget = e.target.value;
         state.filters.activeBandId = null;
@@ -1757,7 +1868,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         renderAll();
       });
 
-      // Clear All Filters
       document.getElementById('clearAllBtn').addEventListener('click', () => {
         state.filters = {
           division: 'ALL', yearGroup: 'ALL', status: 'ALL', finalStatus: 'ALL',
@@ -1771,7 +1881,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         renderAll();
       });
 
-      // Clear Budget Band
       document.getElementById('clearBandBtn').addEventListener('click', () => {
         state.filters.activeBandId = null;
         state.filters.minBudget = '';
@@ -1781,7 +1890,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         renderAll();
       });
 
-      // Chart 3 Mode Toggle
       const btnTotal = document.getElementById('modeTotalBudgetBtn');
       const btnVs = document.getElementById('modeBudgetSpentBtn');
       btnTotal.addEventListener('click', () => {
@@ -1797,7 +1905,6 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         renderCharts(getFilteredProjects());
       });
 
-      // Sortable table headers
       document.querySelectorAll('.sortable-th').forEach(th => {
         th.addEventListener('click', () => {
           const key = th.dataset.sort;
@@ -1805,31 +1912,28 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
           } else {
             state.sort.key = key;
-            state.sort.dir = ['budget', 'spent', 'balance', 'utilization'].includes(key) ? 'desc' : 'asc';
+            state.sort.dir = ['budget', 'spent', 'balance', 'utilization', 'progress'].includes(key) ? 'desc' : 'asc';
           }
           renderProjectRegister(getFilteredProjects());
         });
       });
 
-      // Live Sync Button
       document.getElementById('syncBtn').addEventListener('click', () => {
         fetchLiveGoogleSheet(true);
       });
 
-      // Manual CSV Upload
       document.getElementById('csvUploadInput').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          const ok = loadDataset(ev.target.result, 'upload');
-          if (ok) showToast(`Loaded "${file.name}" (${state.allProjects.length} projects).`);
+          const ok = applyParsedProjects(extractProjectsFromRows(parseCSV(ev.target.result)), 'upload', file.name);
+          if (ok) showToast(`Loaded "${file.name}" (${state.allProjects.length} projects). Do not refresh this tab.`);
         };
         reader.readAsText(file);
         e.target.value = '';
       });
 
-      // Modals
       document.getElementById('closeProjectModalBtn').addEventListener('click', closeProjectModal);
       document.getElementById('closeDivisionModalBtn').addEventListener('click', closeDivisionModal);
       document.getElementById('projectModal').addEventListener('click', e => {
@@ -1855,11 +1959,10 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       });
     }
 
-    // Boot: load embedded snapshot immediately for instant render, then attempt live sync
     window.addEventListener('DOMContentLoaded', () => {
       try {
         bindEvents();
-        loadDataset(SNAPSHOT_CSV_DATA, 'snapshot');
+        applyParsedProjects(extractProjectsFromRows(parseCSV(SNAPSHOT_CSV_DATA)), 'snapshot');
         fetchLiveGoogleSheet(false);
       } catch (err) {
         console.error('Initialization error:', err);
