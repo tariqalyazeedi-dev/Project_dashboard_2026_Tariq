@@ -185,7 +185,6 @@
             <option value="In Progress">In Progress</option>
             <option value="Completed">Completed</option>
             <option value="On Hold">On Hold</option>
-            <option value="Not Started">Not Started</option>
             <option value="Cancelled">Cancelled</option>
           </select>
         </div>
@@ -365,7 +364,7 @@
       <div class="bg-white rounded-xl border border-atyab-border shadow-[0_2px_6px_rgba(42,30,30,0.04)] p-4 flex flex-col">
         <div class="mb-2">
           <h2 class="font-serif text-[16px] font-bold text-[#8B1E1E] leading-snug">Status Distribution</h2>
-          <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-atyab-muted">Live Breakdown</p>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-atyab-muted">From Final Status Only</p>
         </div>
         <div class="relative flex-1 min-h-[215px] flex items-center justify-center">
           <canvas id="statusDonutChart"></canvas>
@@ -458,7 +457,7 @@
     </section>
 
     <footer class="text-center text-[11px] text-atyab-muted py-3">
-      Atyab CAPEX Projects: Master Dashboard &bull; Prepared by Tariq Al Yazeedi, PMO &bull; All financial amounts in OMR
+      Atyab CAPEX Projects: Master Dashboard &bull; Prepared by Tariq Al Yazeedi, PMO &bull; All financial amounts in OMR &bull; <span class="font-semibold text-atyab-crimson">Build v9 (Final Status Only)</span>
     </footer>
   </main>
 
@@ -639,8 +638,8 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       'In Progress': '#1D6396',
       'Completed': '#1E7E53',
       'On Hold': '#B8860B',
-      'Not Started': '#8C8C8C',
-      'Cancelled': '#A63A3A'
+      'Cancelled': '#A63A3A',
+      'Not Started': '#8C8C8C'
     };
 
     const BUDGET_BANDS = [
@@ -739,29 +738,18 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       return Number.isFinite(num) ? num : 0;
     }
 
-    // Fixed: checks Final Status (Col V) AND Status (Col Q) consistently across ALL years
-    // Never falsely turns Ongoing / active 2020-2025 rows into "Not Started"
-    function normalizeStatus(yearGroup, rawStatusQ, finalStatus) {
-      const fs = (finalStatus || '').trim().toLowerCase();
-      const sq = (rawStatusQ || '').trim().toLowerCase();
+    // Status comes STRICTLY from "Final Status" column ONLY (Column Q / Status is completely ignored)
+    function normalizeStatusFromFinalOnly(finalStatus) {
+      const fs = String(finalStatus || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
-      // 1. Check Final Status (Col V) first across all years
       if (fs.includes('complete') || fs === 'done' || fs === 'closed') return 'Completed';
       if (fs.includes('cancel')) return 'Cancelled';
-      if (fs.includes('hold') || fs.includes('pause')) return 'On Hold';
-      if (fs.includes('not started')) return 'Not Started';
+      if (fs.includes('hold') || fs.includes('pause') || fs.includes('deferred')) return 'On Hold';
+      if (fs === 'not started') return 'Not Started';
       if (fs.includes('ongoing') || fs.includes('progress') || fs === 'ip' || fs === 'active' || fs === 'open') {
         return 'In Progress';
       }
-
-      // 2. Fallback to Status (Col Q) if Final Status is blank/other
-      if (sq === 'co' || sq.includes('complete') || sq === 'done' || sq === 'closed') return 'Completed';
-      if (sq.startsWith('cancel')) return 'Cancelled';
-      if (sq === 'hol' || sq.includes('hold') || sq.includes('pause')) return 'On Hold';
-      if (sq.includes('not started')) return 'Not Started';
-      if (sq === 'ip' || sq.includes('ongoing') || sq.includes('progress') || sq === 'wip') return 'In Progress';
-
-      // 3. Default remaining active project rows to In Progress (matches original portfolio)
+      // Blank or any other text defaults to In Progress (no false "Not Started")
       return 'In Progress';
     }
 
@@ -890,13 +878,19 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         }
       }
 
-      let explicitProgColIdx = -1;
+      // Dynamically detect "Final Status" and optional "Progress %" columns by header name
+      const cleanHeader = val => String(val || '').replace(/__BG:.*$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
       const hdrRow = rows[headerIdx] || [];
+      let finalStatusColIdx = 21; // default Col V
+      let explicitProgColIdx = -1;
+
       for (let c = 0; c < hdrRow.length; c++) {
-        const hTxt = (hdrRow[c] || '').replace(/__BG:.*$/, '').trim().toLowerCase();
+        const hTxt = cleanHeader(hdrRow[c]);
+        if (hTxt === 'final status' || hTxt.includes('final status')) {
+          finalStatusColIdx = c;
+        }
         if (hTxt === 'progress' || hTxt === 'progress %' || hTxt === 'ongoing progress' || hTxt === 'ongoing %') {
           explicitProgColIdx = c;
-          break;
         }
       }
 
@@ -920,8 +914,9 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
 
         if (nameRaw && (codeRaw || isNumericUnit)) {
           const rawStatusQ = cleanCell(r[16]);
-          const finalStatus = cleanCell(r[21]);
-          const status = normalizeStatus(currentYearGroup, rawStatusQ, finalStatus);
+          const finalStatus = cleanCell(r[finalStatusColIdx]);
+          // Status comes STRICTLY from Final Status column only
+          const status = normalizeStatusFromFinalOnly(finalStatus);
 
           const presentAction = cleanCell(r[17]);
           const nextAction = cleanCell(r[18]);
@@ -963,7 +958,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
             nextAction,
             planFinish: cleanCell(r[19]) || '—',
             actualFinish: cleanCell(r[20]) || '—',
-            finalStatus: finalStatus || 'Unspecified',
+            finalStatus: finalStatus || 'Ongoing',
             status,
             progress: progInfo.progress,
             progressSource: progInfo.source,
@@ -1078,7 +1073,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
       } else if (sourceMode === 'upload') {
         tsEl.textContent = `Uploaded CSV${fileLabel ? ` (${fileLabel})` : ''}: ${formatTimestamp(new Date())}`;
       } else {
-        tsEl.textContent = `Embedded snapshot (live sync blocked by Atyab Workspace)`;
+        tsEl.textContent = 'Embedded snapshot (live sync blocked by Atyab Workspace)';
       }
 
       renderAll();
@@ -1175,6 +1170,9 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
 
       const uniq = key => [...new Set(state.allProjects.map(p => p[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
       fill('filterDivision', state.presentDivisions, 'All Divisions');
+      const statusList = ['In Progress', 'Completed', 'On Hold', 'Cancelled'];
+      if (state.allProjects.some(p => p.status === 'Not Started')) statusList.push('Not Started');
+      fill('filterStatus', statusList, 'All Statuses');
       fill('filterFinalStatus', uniq('finalStatus'), 'All');
       fill('filterAssetClass', uniq('assetClass'), 'All Asset Classes');
       fill('filterOwner', uniq('owner'), 'All Owners');
@@ -1347,7 +1345,11 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         }
       );
 
-      const statusOrder = ['In Progress', 'Completed', 'On Hold', 'Not Started', 'Cancelled'];
+      // Hide "Not Started" from donut chart & legend unless a row literally has "Not Started" in Final Status
+      const statusOrder = ['In Progress', 'Completed', 'On Hold', 'Cancelled'];
+      if (state.allProjects.some(p => p.status === 'Not Started')) {
+        statusOrder.push('Not Started');
+      }
       const statusCounts = statusOrder.map(st => projects.filter(p => p.status === st).length);
       const statusColors = statusOrder.map(st => STATUS_COLORS[st]);
 
@@ -1641,7 +1643,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         <span class="px-2 py-0.5 rounded bg-atyab-gold text-white text-[11px] font-semibold">${escapeHtml(p.division)}</span>
         <span class="px-2 py-0.5 rounded bg-black/25 text-amber-100 text-[11px] font-semibold">${escapeHtml(p.yearGroup)}</span>
         <span class="px-2 py-0.5 rounded bg-white text-atyab-ink text-[11px] font-bold">${escapeHtml(p.status)} (${p.progress.toFixed(0)}%)</span>
-        <span class="px-2 py-0.5 rounded bg-white/10 border border-white/20 text-white/90 text-[11px]">Final: ${escapeHtml(p.finalStatus)}</span>
+        <span class="px-2 py-0.5 rounded bg-white/10 border border-white/20 text-white/90 text-[11px]">Final Status: ${escapeHtml(p.finalStatus)}</span>
       `;
 
       const finItems = [
@@ -1659,7 +1661,7 @@ Unit,Proj code ,Project Name,CAPEX Year,Asset Class,Class,Project Owner ,Project
         ['CAPEX Year', p.capexYear], ['Machine Delivery', p.machineDelivery],
         ['Plan Start', p.planStart], ['Actual Start', p.actualStart],
         ['Plan Finish', p.planFinish], ['Actual Finish', p.actualFinish],
-        ['Phasing', p.phasing], ['Col Q Status', p.rawStatusQ],
+        ['Phasing', p.phasing], ['Final Status (Source)', p.finalStatus],
         ['PO #', p.poNumber], ['PR #', p.prNumber]
       ];
 
